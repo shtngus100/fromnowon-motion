@@ -293,17 +293,55 @@ nav.site a:hover,nav.site a[aria-current=page]{color:#fff}
 @media (min-width:744px){nav.site .in{padding:20px 40px;font-size:16px}}
 @media (min-width:1024px){nav.site .in{padding:20px 140px}}
 body.has-nav #ui{top:calc(50% + var(--navh,0px)/2)}
-/* ── 세로 화면(폰): 860 × var(--uh) 무대 ── */
-body.portrait #ui{width:860px;height:var(--uh)}
-body.portrait .dial{left:514px;top:132px}
-body.portrait .intro{top:800px;width:760px}
-body.portrait .tapcam{top:1060px}
-body.portrait .gpanel{top:160px;width:440px}
-body.portrait .posebox{left:548px;top:500px}
-body.portrait .head{width:788px}
-body.portrait .stack{left:197px;top:470px}
-body.portrait .pick .card.gest{left:36px;top:1090px;width:788px}
-body.portrait.v-pick .dial{opacity:0;pointer-events:none}
+/* ── 세로 화면(폰): 600 × var(--uh) 무대. 왼쪽 여백(--px)은 내비 글자 시작과 같은 선 ── */
+body.portrait #ui{width:600px;height:var(--uh)}
+body.portrait .top{left:var(--px);top:20px}
+body.portrait .time{display:none}
+body.portrait .chip{height:44px;padding:0 20px 0 38px;font-size:19px}
+body.portrait .chip::before{left:19px;top:18px;width:8px;height:8px}
+body.portrait #ui .back{left:var(--px);top:84px;height:46px;font-size:19px;padding:0 20px 0 12px}
+body.portrait .dial{left:calc(600px - var(--px) - 310px);top:96px}
+body.portrait .dtext b{font-size:22px}
+body.portrait .dtext span{font-size:14px;padding:5px 18px}
+body.portrait .intro{left:var(--px);top:calc(var(--uh) - 345px);width:calc(600px - var(--px)*2)}
+body.portrait .lead{font-size:36px}
+body.portrait .ko{font-size:28px}
+body.portrait .tapcam{left:var(--px);top:calc(var(--uh) - 125px);height:68px;padding:0 30px;border-radius:34px;font-size:24px;max-width:calc(600px - var(--px)*2);white-space:normal;line-height:1.3;text-align:left}
+body.portrait .mode{left:var(--px);bottom:24px;font-size:15px}
+/* 안내: 문구와 단계는 왼쪽, 따라 할 자세는 오른쪽 아래(0.72배) */
+body.portrait .gpanel{left:var(--px);top:150px;width:calc(600px - var(--px)*2)}
+body.portrait .glabel{font-size:24px}
+body.portrait .gko{font-size:30px}
+body.portrait .steps{width:300px;margin-top:28px}
+body.portrait .step{grid-template-columns:40px 1fr auto;height:62px;padding:0 12px 0 14px}
+body.portrait .step .t b{font-size:21px}
+body.portrait .step .t small{font-size:17px}
+body.portrait .step .tp{font-size:14px;padding:3px 9px}
+body.portrait .posebox{left:calc(600px - var(--px) - 276px);top:calc(var(--uh) - 620px);transform-origin:100% 100%;transform:translateY(24px) scale(.72)}
+body.portrait.guide .posebox{transform:scale(.72)}
+body.portrait .shot{font-size:19px;height:46px}
+body.portrait .thumbs{right:var(--px)}
+body.portrait .pending{top:84px}
+/* 고르기: 제목 → 사진 → 버튼 카드(손 인식 부분은 빼고 버튼만) */
+body.portrait .head{left:var(--px);top:150px;width:calc(600px - var(--px)*2)}
+body.portrait .label{font-size:24px}
+body.portrait .title{font-size:46px}
+body.portrait .kolead{font-size:28px}
+body.portrait .stack{top:390px;height:calc(var(--uh) - 660px);width:calc((var(--uh) - 660px)*.8);left:calc(300px - (var(--uh) - 660px)*.4)}
+body.portrait .pick .card.gest{left:var(--px);top:calc(var(--uh) - 240px);width:calc(600px - var(--px)*2);height:196px;padding:24px}
+body.portrait .pick .card.gest .clabel,body.portrait .pick .card.gest .mirror,body.portrait .pick .card.gest .track,body.portrait .pick .card.gest .gstate,body.portrait .pick .card.gest .dots{display:none}
+body.portrait .pick .card.gest .seg{left:24px;right:auto;top:24px}
+body.portrait .pick .card.gest .seg button{height:38px;font-size:18px;padding:0 18px}
+body.portrait .pick .card.gest .ctitle{display:none}
+body.portrait .pbtns{left:24px;right:24px;bottom:24px;flex-wrap:wrap;row-gap:4px}
+body.portrait .pbtns .btn{height:64px;font-size:21px;padding:0 28px}
+body.portrait .pbtns .link{font-size:18px}
+body.portrait.v-pick .dial,body.portrait.guide .dial,body.portrait.count .dial{opacity:0;pointer-events:none}
+body.sheet nav.site a{color:rgba(75,64,59,.4)}body.sheet nav.site a[aria-current=page],body.sheet nav.site a:hover{color:#4B403B}
+/* 한 손 동작(폰): 손바닥 그림 */
+.pvee .ppalm{display:none}
+body.palmfig .posebox #poseGL,body.palmfig .posebox #poseCv,body.palmfig #poseMV{display:none!important}
+body.palmfig .pvee{display:flex}body.palmfig .pvee .pv{display:none}body.palmfig .pvee .ppalm{display:block}
 @media (prefers-reduced-motion:reduce){#bg,#jelly{animation:none}}
 </style>
 </head>
@@ -365,7 +403,7 @@ body.portrait.v-pick .dial{opacity:0;pointer-events:none}
   </div>
 
   <!-- 따라 할 자세 -->
-  <div class="posebox" id="posebox"><div class="pchip"><i></i><span id="poseChip">Follow me</span></div><canvas id="poseGL"></canvas><canvas id="poseCv" width="520" height="1000"></canvas><canvas id="poseMV"></canvas><div class="pvee" aria-hidden="true"><svg viewBox="0 0 120 160"><g fill="rgba(255,255,255,.9)"><rect x="37" y="78" width="50" height="60" rx="20"/><rect x="44" y="128" width="36" height="30" rx="10"/><g transform="rotate(-13 47 86)"><rect x="38.5" y="18" width="17" height="74" rx="8.5"/></g><g transform="rotate(12 68 84)"><rect x="59.5" y="14" width="17" height="76" rx="8.5"/></g><circle cx="80" cy="88" r="8.5"/><circle cx="87" cy="99" r="7.5"/><g transform="rotate(-38 52 112)"><rect x="38" y="104" width="30" height="15" rx="7.5"/></g></g></svg></div></div>
+  <div class="posebox" id="posebox"><div class="pchip"><i></i><span id="poseChip">Follow me</span></div><canvas id="poseGL"></canvas><canvas id="poseCv" width="520" height="1000"></canvas><canvas id="poseMV"></canvas><div class="pvee" aria-hidden="true"><svg class="ppalm" viewBox="0 0 120 160"><g fill="rgba(255,255,255,.9)"><rect x="30" y="74" width="62" height="62" rx="24"/><rect x="42" y="126" width="38" height="32" rx="10"/><rect x="31" y="26" width="15" height="62" rx="7.5"/><rect x="48" y="12" width="15" height="74" rx="7.5"/><rect x="65" y="16" width="15" height="70" rx="7.5"/><rect x="81" y="32" width="14" height="58" rx="7"/><g transform="rotate(-40 30 104)"><rect x="6" y="96" width="34" height="15" rx="7.5"/></g></g></svg><svg class="pv" viewBox="0 0 120 160"><g fill="rgba(255,255,255,.9)"><rect x="37" y="78" width="50" height="60" rx="20"/><rect x="44" y="128" width="36" height="30" rx="10"/><g transform="rotate(-13 47 86)"><rect x="38.5" y="18" width="17" height="74" rx="8.5"/></g><g transform="rotate(12 68 84)"><rect x="59.5" y="14" width="17" height="76" rx="8.5"/></g><circle cx="80" cy="88" r="8.5"/><circle cx="87" cy="99" r="7.5"/><g transform="rotate(-38 52 112)"><rect x="38" y="104" width="30" height="15" rx="7.5"/></g></g></svg></div></div>
 
   <!-- 카운트다운과 촬영 -->
   <div class="cdown" id="count" hidden></div>
@@ -483,13 +521,15 @@ const eout=(t,p=3)=>1-Math.pow(1-clamp(t,0,1),p);
 
 /* ---------- 화면 배율(1366x1024 판) ---------- */
 let W=0,H=0,DPR=1,S=1;
+let UH=0,PX=0;
 function resize(){
   DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;
   field.width=Math.round(W*DPR);field.height=Math.round(H*DPR);fx.setTransform(DPR,0,0,DPR,0,0);
   const NAVH=document.body.classList.contains('has-nav')?(W>=744?64:52):0;document.documentElement.style.setProperty('--navh',NAVH+'px');
-  // 폰처럼 세로 화면: 860 폭 세로 무대(최소 높이 1700)로 바꿔서 위에서 아래로 배치
+  // 폰처럼 세로 화면: 600 폭 세로 무대(폭에 맞춤, 높이는 화면만큼)로 바꿔서 위에서 아래로 배치
   const PORT=H>W*1.05;document.body.classList.toggle('portrait',PORT);
-  if(PORT){S=Math.min(W/860,(H-NAVH)/1700);document.documentElement.style.setProperty('--uh',((H-NAVH)/S)+'px')}
+  if(PORT){S=Math.min(W/600,(H-NAVH)/880);UH=(H-NAVH)/S;const pad=W>=1024?140:W>=744?40:20;PX=Math.max(16,(pad-(W-600*S)/2)/S);
+    document.documentElement.style.setProperty('--uh',UH+'px');document.documentElement.style.setProperty('--px',PX+'px')}
   else S=Math.min(W/1366,(H-NAVH)/1024);
   document.documentElement.style.setProperty('--s',S);try{if(HW.ready)hwLayout(true)}catch(e){}
   if(GLFX)CamFX.resize(W,H,+(QS.get('dpr')||DPR));if(FIG3D)Fig3D.resize(276,510,Math.min(DPR*S,figQ));if(PMV)PoseMedia.resize(276,516,Math.min(2,DPR*S));
@@ -538,7 +578,8 @@ function hwLayout(instant){
   const inkL=28*s,inkMid=(80*2-m.rowOffset2x)/2*s;
   const guide=body.classList.contains('guide');
   const port=body.classList.contains('portrait');
-  const k=guide?.47:1, ax=61, ay=guide?178:(port?660:474);
+  const inkW=m.w/HW.K*s-inkL*2;
+  const k=guide?.47:(port?Math.min(1,(600-PX*2)/inkW):1), ax=port?PX:61, ay=guide?178:(port?UH-440:474);
   const el=$('hw');if(instant)el.style.transition='none';
   el.style.transform=`translate(${ax-inkL*k}px,${ay-inkMid*k}px) scale(${k})`;
   if(instant){el.offsetWidth;el.style.transition=''}
@@ -755,9 +796,15 @@ const POSES=[
   {id:'rock',en:'Rock to sleep.',ko:'안은 채로 좌우로\n천천히 흔들어 주세요',short:'흔들어 재우기',
     test:P=>isCradle(P.raw)}
 ];
+// 폰(세로 화면)으로 들어오면 한 손으로 폰을 들고 있으니, 다른 한 손만으로 하는 동작으로 바꿈
+const ONEHAND=()=>document.body.classList.contains('portrait');
+function openPalm(h){const p=h.pts,d=(a,b)=>Math.hypot(p[a].x-p[b].x,p[a].y-p[b].y),palm=d(0,9)||1,up=(tip,pip,mcp)=>d(tip,0)>d(pip,0)*1.12&&d(tip,mcp)>palm*.55;
+  return up(8,6,5)&&up(12,10,9)&&up(16,14,13)&&up(20,18,17)}
+const WAVE={id:'wave',en:'Wave hello.',ko:'아기에게 인사하듯\n한 손을 활짝 펴 주세요',short:'한 손 펴서 인사',test:()=>HL.some(h=>h.score>=.6&&openPalm(h))};
 let curPose=POSES[0],poseOK=false,lastPose=-1;
 try{lastPose=+(localStorage.getItem('fno-last-pose')??-1)}catch(e){}
 function pickPose(){
+  if(ONEHAND())return WAVE;
   const q=QS.get('pose');if(q){const i=POSES.findIndex((p,k)=>p.id===q||String(k+1)===q);if(i>=0)return POSES[i]}
   let i;do{i=Math.floor(Math.random()*POSES.length)}while(i===lastPose&&POSES.length>1);
   lastPose=i;try{localStorage.setItem('fno-last-pose',i)}catch(e){}return POSES[i];
@@ -931,11 +978,12 @@ function loop(now){
   {const gc=groupCX();if(gc!=null)personCX=gc}
   // 단계 판정(여러 명이면 누구든 자세를 맞추면 됨)
   const nP=PEOPLE.filter(p=>presenceOf(p.raw)>=1).length;
-  if(mode==='guide'&&PEOPLE.length&&$('confirm').hidden&&!window.__freeze){
+  if(mode==='guide'&&(PEOPLE.length||ONEHAND())&&$('confirm').hidden&&!window.__freeze){
     if(step===1){
       // window.__fakePose와 __fakeV는 미리보기 시연용(카메라 없이 자세와 브이를 한 것으로 침)
       let any=!!window.__fakePose,sw=0;
-      for(const P of PEOPLE){P.ok=!!window.__fakePose||(!!P.L&&presenceOf(P.raw)>=1&&curPose.test(P));if(P.ok)any=true;
+      if(curPose.id==='wave'&&WAVE.test())any=true;
+      for(const P of PEOPLE){P.ok=!!window.__fakePose||(curPose.id==='wave'?any:(!!P.L&&presenceOf(P.raw)>=1&&curPose.test(P)));if(P.ok)any=true;
         if(curPose.id==='rock'&&!window.__fakePose){rockUpdate(P,P.ok,now);sw=Math.max(sw,P.rk.swings)}}
       poseOK=any;cradleNow=poseOK;
       if(curPose.id==='rock'&&!window.__fakePose)holdP=clamp(sw/3,0,1);
@@ -944,14 +992,14 @@ function loop(now){
       $('dLabel').textContent=poseOK?(curPose.id==='rock'?'Keep rocking':'Hold still'):'Tracking';$('dPill').textContent=poseOK?(curPose.id==='rock'?`${Math.min(3,Math.floor(sw))} of 3`:'1 second'):(nP>1?`${nP} people`:'Live');
       if(holdP>=1)toStep2(now);
     }else if(step===2){
-      vNow=window.__fakeV?{fake:1}:raisedV();vT=vNow?vT+dt:Math.max(0,vT-dt*2);ring(vT>0?vT/.35:null);
+      vNow=window.__fakeV?{fake:1}:(ONEHAND()?HL.find(h=>h.score>=.6&&vOf(h))||null:raisedV());vT=vNow?vT+dt:Math.max(0,vT-dt*2);ring(vT>0?vT/.35:null);
       if(vT>=.35){vT=0;ring(null);requestShoot()}
       if(now-stepT>25000){step=1;setSteps();dialSet({orb:true,label:'Tracking',pill:'Live',icon:'live'})}
     }
   }else{cradleNow=false;poseOK=false;PEOPLE.forEach(p=>p.ok=false);if(mode!=='count')vNow=null}
   if(mode==='guide'){const q0=performance.now();figN++;
     const fid=step===1?curPose.id:'vsign',hold=step===1?poseOK:!!vNow;
-    posebox.classList.toggle('good',!!hold);
+    posebox.classList.toggle('good',!!hold);body.classList.toggle('palmfig',fid==='wave');
     if(PMV){const m=PoseMedia.has(fid);body.classList.toggle('vee',!m);if(m){PoseMedia.show(fid);PoseMedia.render(now,hold)}else PoseMedia.stop()}
     else if(FIG3D){if(figN%2===0)Fig3D.render(now,fid,{hold});figAdapt(dt)}else drawFigure(now);
     if(PROF){PROF.fig+=performance.now()-q0;PROF.ng++}}
@@ -972,7 +1020,8 @@ async function startCam(){
   if(src){cam.src=src;cam.loop=true;cam.muted=true;try{await cam.play();stream={fake:true};$('tapcam').hidden=true;if(!pose)loadML();return true}catch(e){console.warn(e);return false}}
   const want=(QS.get('cam')||'').toLowerCase();
   const open=id=>navigator.mediaDevices.getUserMedia({video:id?{deviceId:{exact:id},width:{ideal:1920},height:{ideal:1440}}:{facingMode:'user',width:{ideal:1920},height:{ideal:1440}},audio:false});
-  try{stream=await open(null);
+  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){camFail({name:'NoMedia'});return false}
+  try{try{stream=await open(null)}catch(e0){if(e0&&/NotAllowed|Security/.test(e0.name))throw e0;stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false})}
     // 맥에서 시험할 때: 아이폰 연속성 카메라가 기본으로 잡히면 화면이 안 나올 수 있어 내장 카메라(FaceTime 등)를 먼저 씀. ?cam=이름 일부로 직접 고름
     try{const devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput'&&d.label);
       const curL=(stream.getVideoTracks()[0]&&stream.getVideoTracks()[0].label||'').toLowerCase();
@@ -980,10 +1029,15 @@ async function startCam(){
       if(pick&&!curL.includes(pick.label.toLowerCase())){stream.getTracks().forEach(t=>t.stop());stream=await open(pick.deviceId)}}catch(e){console.warn('camera pick',e)}
     cam.srcObject=stream;await cam.play();camLabel();
   }
-  catch(e){console.warn(e);stream=null;$('tapcam').hidden=false;camLabel(e);return false}
+  catch(e){console.warn(e);stream=null;camFail(e);camLabel(e);return false}
   $('tapcam').hidden=true;if(!pose)loadML();return true;
 }
-$('tapcam').addEventListener('click',()=>startCam());
+// 카메라가 안 켜질 때: 이유에 맞는 안내로 버튼 글을 바꿈(앱 안 브라우저, 권한 거부 등)
+const UA=navigator.userAgent,INAPP=/KAKAOTALK|Instagram|FBAN|FBAV|FB_IAB|Line\/|NAVER\(inapp|everytimeApp|DaumApps|Snapchat|Twitter/i.test(UA);
+function camFail(e){const b=$('tapcam');b.hidden=false;const n=e&&e.name||'';
+  b.textContent=INAPP||n==='NoMedia'?(/Instagram/i.test(UA)?'카메라를 쓰려면 오른쪽 위 ··· → 외부 브라우저로 열어 주세요':'카메라를 쓰려면 Safari나 Chrome에서 열어 주세요 · 눌러서 링크 복사')
+   :/NotAllowed|Security/.test(n)?'카메라 권한을 허용한 뒤 다시 눌러 주세요':/NotReadable|Abort/.test(n)?'다른 앱이 카메라를 쓰고 있어요 · 닫고 다시 눌러 주세요':'카메라를 켜지 못했어요 · 다시 눌러 주세요'}
+$('tapcam').addEventListener('click',async()=>{if(INAPP&&!stream){const ok=await startCam();if(!ok)try{await navigator.clipboard.writeText(location.origin+'/');$('tapcam').textContent='링크를 복사했어요 · Safari나 Chrome에 붙여 넣어 주세요'}catch(e){}return}startCam()});
 // 아이패드 터치(트래킹이 사람이나 동작을 못 잡을 때): 첫 화면은 아무 데나 누르면 시작, 안내 화면은 지금 단계 줄을 누르면 넘어감.
 // 터치로 시작하면 사람을 못 잡아도 45초 동안은 첫 화면으로 돌아가지 않음
 addEventListener('click',e=>{if(mode!=='attract'||!$('confirm').hidden)return;if(e.target.closest&&e.target.closest('button,a'))return;
@@ -1080,7 +1134,7 @@ function layoutStack(){
 function pickTexts(){
   $('pickMode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.m==='multi')===pickMulti));
   $('pickTitle').textContent=pickMulti?'Choose your favorites.':'Choose your favorite.';
-  $('pickKo').textContent='손을 들어 오른쪽으로 넘기면 저장,\n왼쪽으로 넘기면 삭제돼요';
+  $('pickKo').textContent=ONEHAND()?'사진을 오른쪽으로 밀면 저장,\n왼쪽으로 밀면 삭제돼요':'손을 들어 오른쪽으로 넘기면 저장,\n왼쪽으로 넘기면 삭제돼요';
   $('btnKeep').textContent=pickMulti?'Keep':'Keep this';
   $('btnDone').hidden=!(pickMulti&&kept.length>0);$('doneN').textContent=kept.length;
   if(mode==='pick')$('dPill').textContent=pickMulti?(kept.length?`${kept.length} kept`:'Pick several'):'Pick one';
@@ -1365,7 +1419,7 @@ function apiBackend(){const j=async(u,o)=>{const r=await fetch(u,o);if(!r.ok)thr
 let backend=demoBackend();
 const modeTag=$('modeTag');
 if(ST==='web'){backend=localBackend();
-  const nv=document.createElement('nav');nv.className='site';nv.innerHTML='<div class="in"><a href="https://fromnowon.vercel.app">home</a><a href="https://fromnowon-uxax.vercel.app">uxax</a><a href="/" aria-current="page">motion</a></div>';document.body.appendChild(nv);document.body.classList.add('has-nav');resize();
+  const nv=document.createElement('nav');nv.className='site';nv.innerHTML='<div class="in"><a href="https://fromnowon.vercel.app">home</a><a href="https://fromnowon-uxax.vercel.app">uxax</a><a href="https://fromnowon.vercel.app/app/">app</a><a href="/" aria-current="page">motion</a></div>';document.body.appendChild(nv);document.body.classList.add('has-nav');resize();
   modeTag.textContent='WEB · 고르면 바로 꾸미기'}
 if(ST!=='web'&&!FIREBASE_CONFIG&&location.protocol.startsWith('http'))fetch('/api/status?id=probe').then(r=>{if(r.ok){backend=apiBackend();modeTag.textContent=''}else setModeTag('DEMO · 저장소 연결 전')}).catch(()=>{setModeTag('DEMO · 저장소 연결 전')});
 if(FIREBASE_CONFIG){firebaseBackend(FIREBASE_CONFIG).then(b=>{backend=b;modeTag.textContent=''}).catch(e=>{console.warn(e);modeTag.textContent='SERVER · 연결 실패, DEMO'})}
@@ -1389,6 +1443,8 @@ addEventListener('keydown',e=>{
 });
 
 /* ================== 시작 ================== */
+// 카카오톡 안 브라우저에서는 카메라가 안 켜져서, 들어오자마자 기본 브라우저(Safari·Chrome)로 다시 엶
+if(/KAKAOTALK/i.test(UA)&&ST==='web'&&!QS.get('inapp')){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href)}
 enterAttract();
 hwInit().then(()=>hwStart(performance.now())).catch(e=>console.warn('handwriting',e));
 requestAnimationFrame(loop);
