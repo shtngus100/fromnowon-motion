@@ -167,6 +167,8 @@ button{cursor:pointer}
 .sz.on i{background:var(--orange)}
 .pillbtn.lt{height:40px;border-radius:20px;padding:0 14px;background:rgba(75,64,59,.07);color:var(--ink)}
 .pillbtn:disabled{opacity:.35;cursor:default;transform:none}
+.pillbtn.ic1{width:40px;padding:0;display:flex;align-items:center;justify-content:center}
+.pillbtn.ic1 .ic,.pillbtn.ic1 svg{width:22px;height:22px;display:block}
 #pFrame{display:flex;gap:8px;height:100%;margin:0 calc(var(--side)*-1);padding:0 var(--side);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;scroll-padding:0 var(--side)}
 #pFrame::-webkit-scrollbar{display:none}
 #pFrame::after{content:"";flex:none;width:1px}
@@ -187,6 +189,9 @@ button{cursor:pointer}
 #tFonts{grid-template-columns:repeat(2,1fr)}
 #tFonts button[data-font="pre"]{font:600 var(--t3)/1 var(--f-en)}
 #tFonts button[data-font="memo"]{font:400 var(--t2)/1 Memoment,var(--f-ko)}
+#tFonts button{min-width:0;padding:0 10px}
+#tFonts .fpv{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.tin.memo input{font:400 var(--t2)/1 Memoment,var(--f-ko);letter-spacing:0}
 .tlab2{padding-left:8px;margin:-2px 0 -6px;font:500 var(--t4)/1 var(--f-ko);color:var(--ink45)}
 .btn2{display:grid;grid-template-columns:1.35fr 1fr;gap:8px}
 .sws{display:flex;gap:6px;transition:opacity .2s}
@@ -257,7 +262,7 @@ button{cursor:pointer}
         <div class="tin"><input id="tIn" type="text" maxlength="24" placeholder="from now on," autocomplete="off" enterkeyhint="done"><button class="pillbtn" id="tAdd" type="button">추가</button></div>
         <div class="tlab2">글꼴 선택</div>
         <div class="topts">
-          <div class="seg sm" id="tFonts"><button class="on" data-font="pre" type="button" aria-label="글꼴 1 프리텐다드">1</button><button data-font="memo" type="button" aria-label="글꼴 2 메모먼트">2</button></div>
+          <div class="seg sm" id="tFonts"><button class="on" data-font="pre" type="button" aria-label="글꼴 1 프리텐다드"><span class="fpv">from now on,</span></button><button data-font="memo" type="button" aria-label="글꼴 2 메모먼트"><span class="fpv">from now on,</span></button></div>
           <div class="sws" id="sws">
             <button class="sw on" data-color="#4B403B" style="background:#4B403B" type="button" aria-label="브라운"></button>
             <button class="sw" data-color="#FF8C4D" style="background:#FF8C4D" type="button" aria-label="오렌지"></button>
@@ -272,8 +277,9 @@ button{cursor:pointer}
             <button class="sz on" data-size="4" type="button" aria-label="보통 펜"><i style="width:9px;height:9px"></i></button>
             <button class="sz" data-size="7" type="button" aria-label="굵은 펜"><i style="width:14px;height:14px"></i></button>
           </div>
-          <button class="pillbtn lt" id="dUndo" type="button" disabled>되돌리기</button>
-          <button class="pillbtn lt" id="dClear" type="button" disabled>지우기</button>
+          <button class="pillbtn lt ic1" id="dUndo" type="button" disabled aria-label="이전" title="이전"><span class="ic" data-icon="undo"></span></button>
+          <button class="pillbtn lt ic1" id="dRedo" type="button" disabled aria-label="이후" title="이후"><span class="ic" data-icon="redo"></span></button>
+          <button class="pillbtn lt ic1" id="dClear" type="button" disabled aria-label="지우개(모두 지우기)" title="지우개"><span class="ic" data-icon="eraser"></span></button>
         </div>
         <div class="topts">
           <span class="tlab">펜 색</span>
@@ -316,6 +322,9 @@ const IC={
   sync:['M37 20.0006C36.2118 17.39 34.6785 15.0664 32.5881 13.3152C30.4978 11.564 27.9415 10.4614 25.2333 10.1428C22.525 9.82416 19.7826 10.3034 17.343 11.5217C14.9033 12.7399 12.8725 14.6442 11.5 17.0006','M11 9.5V17H18.5','M11 28C11.7882 30.6106 13.3215 32.9341 15.4119 34.6853C17.5022 36.4365 20.0585 37.5392 22.7667 37.8578C25.475 38.1764 28.2174 37.6971 30.657 36.4789C33.0967 35.2606 35.1275 33.3564 36.5 31','M37 38.5V31H29.5'],
   time:['M27.6 12.5C31.1572 13.3794 34.2694 15.5305 36.3493 18.5471C38.4292 21.5638 39.333 25.2375 38.89 28.8749C38.4471 32.5122 36.688 35.8617 33.9449 38.291C31.2018 40.7204 27.6643 42.0616 24 42.0616C20.3358 42.0616 16.7983 40.7204 14.0552 38.291C11.312 35.8617 9.553 32.5122 9.11004 28.8749C8.66709 25.2375 9.57085 21.5638 11.6508 18.5471C13.7307 15.5305 16.8429 13.3794 20.4 12.5','M24 20V27H30','M20 6H28'],
   arrow:['M14 34L34 14','M18 14H34V30'],
+  undo:['M18 12L10 20L18 28','M10 20H29C34.5 20 39 24.5 39 30C39 35.5 34.5 40 29 40H20'],
+  redo:['M30 12L38 20L30 28','M38 20H19C13.5 20 9 24.5 9 30C9 35.5 13.5 40 19 40H28'],
+  eraser:['M20 39L9.5 28.5C8.1 27.1 8.1 24.9 9.5 23.5L25.5 7.5C26.9 6.1 29.1 6.1 30.5 7.5L40.5 17.5C41.9 18.9 41.9 21.1 40.5 22.5L24 39H20Z','M17.5 15.5L32.5 30.5','M24 39H40'],
   add:['M24 11V37M11 24H37'],
   share:['M39 9L9 21L21 27L27 39L39 9Z','M21 27L39 9'],
   save:['M24 9V29','M15.5 20.5L24 29L32.5 20.5','M10 33V38H38V33']
@@ -535,7 +544,7 @@ function buildSwitcher(){
 function switchCard(i){
   if(i===ci||!cards[i])return;
   cards[ci]={frame,items,strokes};items.forEach(it=>it.el.remove());select(null);
-  ci=i;const c=cards[i];items=c.items;strokes=c.strokes;items.forEach(it=>layer.appendChild(it.el));
+  ci=i;const c=cards[i];items=c.items;strokes=c.strokes;redoS=[];items.forEach(it=>layer.appendChild(it.el));
   setFrame(c.frame||frame);
   [...$('psw').children].forEach((b,k)=>b.classList.toggle('on',k===i));
   [...$('pFrame').children].forEach(x=>x.classList.toggle('on',x.dataset.id===frame));
@@ -553,14 +562,15 @@ document.querySelectorAll('#tabs button').forEach(t=>t.addEventListener('click',
 /* ================== 손글씨: 사진 위에 손가락으로 쓰기(12/02 밤 추가, 완성 사진에 함께 들어감) ==================
    획은 프레임 좌표(폭 1080)로 저장해서 프레임을 바꿔도 같은 자리에 다시 그림. 펜 굵기는 화면에서 보이는 굵기(CSS px) 기준 */
 const ink=$('ink'),ix=ink.getContext('2d'),inkBase=document.createElement('canvas');
-let strokes=[],cur=null,inkId=null,penPx=4,penC='#4B403B';
+let strokes=[],cur=null,inkId=null,penPx=4,penC='#4B403B',redoS=[];
+const inkBtns=()=>{$('dUndo').disabled=$('dClear').disabled=!strokes.length;$('dRedo').disabled=!redoS.length};
 function strokePath(g,s){const p=s.p;g.save();g.strokeStyle=g.fillStyle=s.c;g.lineWidth=s.w;g.lineCap='round';g.lineJoin='round';g.beginPath();
   if(p.length<2){g.arc(p[0][0],p[0][1],s.w/2,0,7);g.fill();g.restore();return}
   g.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length-1;i++)g.quadraticCurveTo(p[i][0],p[i][1],(p[i][0]+p[i+1][0])/2,(p[i][1]+p[i+1][1])/2);
   const l=p[p.length-1];g.lineTo(l[0],l[1]);g.stroke();g.restore()}
 function drawInk(g){for(const s of strokes)strokePath(g,s)}
 function showInk(){ix.clearRect(0,0,ink.width,ink.height);ix.drawImage(inkBase,0,0);if(cur)strokePath(ix,cur)}
-function rebuildInk(){const g=inkBase.getContext('2d');g.clearRect(0,0,inkBase.width,inkBase.height);drawInk(g);showInk();$('dUndo').disabled=$('dClear').disabled=!strokes.length}
+function rebuildInk(){const g=inkBase.getContext('2d');g.clearRect(0,0,inkBase.width,inkBase.height);drawInk(g);showInk();inkBtns()}
 function sizeInk(){ink.width=inkBase.width=OW;ink.height=inkBase.height=OH;rebuildInk()}
 const inkPt=e=>{const r=stage.getBoundingClientRect(),s=r.width/OW;return[(e.clientX-r.left)/s,(e.clientY-r.top)/s]};
 ink.addEventListener('pointerdown',e=>{if(inkId!==null)return;inkId=e.pointerId;try{ink.setPointerCapture(e.pointerId)}catch(x){}
@@ -568,10 +578,11 @@ ink.addEventListener('pointerdown',e=>{if(inkId!==null)return;inkId=e.pointerId;
 ink.addEventListener('pointermove',e=>{if(e.pointerId!==inkId||!cur)return;
   const evs=(e.getCoalescedEvents&&e.getCoalescedEvents().length)?e.getCoalescedEvents():[e];
   for(const ev of evs){const q=inkPt(ev),l=cur.p[cur.p.length-1];if(Math.hypot(q[0]-l[0],q[1]-l[1])>1.5)cur.p.push(q)}showInk()});
-const inkEnd=e=>{if(e.pointerId!==inkId)return;inkId=null;if(cur){strokes.push(cur);strokePath(inkBase.getContext('2d'),cur);cur=null;showInk();$('dUndo').disabled=$('dClear').disabled=false}};
+const inkEnd=e=>{if(e.pointerId!==inkId)return;inkId=null;if(cur){strokes.push(cur);strokePath(inkBase.getContext('2d'),cur);cur=null;showInk();redoS=[];inkBtns()}};
 ink.addEventListener('pointerup',inkEnd);ink.addEventListener('pointercancel',inkEnd);
-$('dUndo').addEventListener('click',()=>{strokes.pop();rebuildInk()});
-$('dClear').addEventListener('click',()=>{strokes=[];rebuildInk()});
+$('dUndo').addEventListener('click',()=>{if(strokes.length){redoS.push(strokes.pop());rebuildInk()}});
+$('dRedo').addEventListener('click',()=>{if(redoS.length){strokes.push(redoS.pop());rebuildInk()}});
+$('dClear').addEventListener('click',()=>{strokes=[];redoS=[];rebuildInk()});
 document.querySelectorAll('[data-pen]').forEach(b=>b.addEventListener('click',()=>{penC=b.dataset.pen;document.querySelectorAll('[data-pen]').forEach(x=>x.classList.toggle('on',x===b))}));
 document.querySelectorAll('[data-size]').forEach(b=>b.addEventListener('click',()=>{penPx=+b.dataset.size;document.querySelectorAll('[data-size]').forEach(x=>x.classList.toggle('on',x===b))}));
 
@@ -580,7 +591,7 @@ document.querySelectorAll('[data-size]').forEach(b=>b.addEventListener('click',(
 let tColor='#4B403B',tFont='pre';   // 글꼴: pre 프리텐다드(영어는 Poppins), memo 메모먼트 꾹꾹체
 function showTextOpts(it){tColor=it.color;tFont=it.font;
   document.querySelectorAll('[data-color]').forEach(x=>x.classList.toggle('on',x.dataset.color===tColor));
-  document.querySelectorAll('[data-font]').forEach(x=>x.classList.toggle('on',x.dataset.font===tFont))}
+  document.querySelectorAll('[data-font]').forEach(x=>x.classList.toggle('on',x.dataset.font===tFont));fontPreview()}
 // 고른 문구를 새 색이나 글꼴로 다시 그림(자리, 각도, 크기 배율은 그대로)
 async function restyleSel(){
   const it=sel;if(!it||!it.text)return;
@@ -590,7 +601,11 @@ async function restyleSel(){
   Object.assign(it,{color:tColor,font:tFont,w,h:w*c.height/c.width,box:boxOf(c),src:c.toDataURL('image/png')});
   it.img.src=it.src;setBox(it);place(it);
 }
-document.querySelectorAll('[data-font]').forEach(b=>b.addEventListener('click',()=>{tFont=b.dataset.font;document.querySelectorAll('[data-font]').forEach(x=>x.classList.toggle('on',x===b));restyleSel()}));
+// 글꼴 미리보기: 입력한 문구가 각 글꼴 버튼에 그 글꼴로 바로 보이고, 입력칸도 고른 글꼴로 바뀜
+function fontPreview(){const t=$('tIn').value.trim()||(sel&&sel.text)||$('tIn').placeholder;document.querySelectorAll('#tFonts .fpv').forEach(x=>x.textContent=t);document.querySelector('.tin').classList.toggle('memo',tFont==='memo')}
+$('tIn').addEventListener('input',fontPreview);
+try{document.fonts.load('400 20px Memoment','from now on, 가나다')}catch(e){}
+document.querySelectorAll('[data-font]').forEach(b=>b.addEventListener('click',()=>{tFont=b.dataset.font;document.querySelectorAll('[data-font]').forEach(x=>x.classList.toggle('on',x===b));fontPreview();restyleSel()}));
 document.querySelectorAll('[data-color]').forEach(b=>b.addEventListener('click',()=>{tColor=b.dataset.color;document.querySelectorAll('[data-color]').forEach(x=>x.classList.toggle('on',x===b));restyleSel()}));
 async function addText(){
   const t=$('tIn').value.trim();if(!t){$('tIn').focus();return}
