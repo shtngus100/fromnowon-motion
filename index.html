@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#F2F0ED">
+<meta name="theme-color" content="#EEB99C">
 <title>from now on · Motion tracking</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,13 +26,13 @@
   color-scheme:light;
 }
 *,*::before,*::after{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:#F6C7A6;color:var(--ink);font-family:var(--f-en);-webkit-font-smoothing:antialiased;word-break:keep-all;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#EEB99C;color:var(--ink);font-family:var(--f-en);-webkit-font-smoothing:antialiased;word-break:keep-all;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 button{font-family:inherit;color:inherit}
 video{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none}
 
 /* ---------- 화면 가득 층 ---------- */
-#bg{position:fixed;inset:0;background:#F6C7A6 url(/booth-assets/bg.jpg) center/cover no-repeat;transform-origin:58% 46%;animation:drift 26s ease-in-out infinite alternate}
+#bg{position:fixed;left:0;right:0;top:-160px;bottom:-160px;background:#F6C7A6 url(/booth-assets/bg.jpg) center/cover no-repeat;transform-origin:58% 46%;animation:drift 26s ease-in-out infinite alternate}
 @keyframes drift{from{transform:scale(1)}to{transform:scale(1.045) translate(-.6%,.4%)}}
 #jelly{position:fixed;right:0;bottom:0;width:calc(817px*var(--s));height:calc(631px*var(--s));background:url(/booth-assets/jelly.png) right bottom/100% 100% no-repeat;transition:opacity .9s var(--ease);animation:float 11s ease-in-out infinite alternate;pointer-events:none}
 @keyframes float{from{transform:translate(0,0) rotate(0)}to{transform:translate(calc(-14px*var(--s)),calc(-10px*var(--s))) rotate(-1.2deg)}}
@@ -303,11 +303,12 @@ body.portrait #ui .back{left:var(--px);top:84px;height:46px;font-size:19px;paddi
 body.portrait .dial{left:calc(600px - var(--px) - 310px);top:96px}
 body.portrait .dtext b{font-size:22px}
 body.portrait .dtext span{font-size:14px;padding:5px 18px}
-body.portrait .intro{left:var(--px);top:calc(var(--uh) - 345px);width:calc(600px - var(--px)*2)}
+body.portrait .intro{left:var(--px);top:calc(var(--uh) - 332px);width:calc(600px - var(--px)*2)}
 body.portrait .lead{font-size:36px}
-body.portrait .ko{font-size:28px}
-body.portrait .tapcam{left:var(--px);top:calc(var(--uh) - 125px);height:68px;padding:0 30px;border-radius:34px;font-size:24px;max-width:calc(600px - var(--px)*2);white-space:normal;line-height:1.3;text-align:left}
-body.portrait .mode{left:var(--px);bottom:24px;font-size:15px}
+body.portrait .lead{line-height:1.45}
+body.portrait .ko{font-size:28px;margin-top:18px!important}
+body.portrait .tapcam{left:var(--px);top:calc(var(--uh) - 104px);height:68px;padding:0 30px;border-radius:34px;font-size:24px;max-width:calc(600px - var(--px)*2);white-space:normal;line-height:1.3;text-align:left}
+body.portrait .mode{left:var(--px);bottom:12px;font-size:15px}
 /* 안내: 문구와 단계는 왼쪽, 따라 할 자세는 오른쪽 아래(0.72배) */
 body.portrait .gpanel{left:var(--px);top:150px;width:calc(600px - var(--px)*2)}
 body.portrait .glabel{font-size:24px}
@@ -880,7 +881,7 @@ function drawFigure(now){
 /* ================== 상태 ================== */
 // mode: attract(사람 없음 인트로) / guide(체험 안내) / count(촬영) / pick / hand
 let mode='attract',stream=null,step=1,holdP=0,vT=0,seenT=0,goneT=0,stepT=0,lastFrame=performance.now(),mlT=0,holdAttract=0,holdGone=0,manualUntil=0,awayT=0,sheetT0=0,guideT0=0,confirmTimer=0;
-function setBody(m){sheetT0=0;awayT=0;for(const c of['attract','guide','count','sheet','v-pick','v-hand'])body.classList.remove(c);
+function setBody(m){try{document.querySelector('meta[name=theme-color]').content=m==='pick'||m==='hand'||m==='sheet'?'#F2F0ED':'#EEB99C';document.documentElement.style.background=document.querySelector('meta[name=theme-color]').content}catch(e){}sheetT0=0;awayT=0;for(const c of['attract','guide','count','sheet','v-pick','v-hand'])body.classList.remove(c);
   if(m==='attract')body.classList.add('attract');
   if(m==='guide')body.classList.add('guide');
   if(m==='count')body.classList.add('count');
