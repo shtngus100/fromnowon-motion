@@ -415,7 +415,7 @@ function previewSeed(){
     if(sv.demo)followBooth();
     if(sv.demo&&!pid&&new URLSearchParams(location.search).has('preview'))previewSeed();
     if(pid){const loc=pid.startsWith('local-');
-      if(loc){const sb=$('saveBox');const a2=document.createElement('a');a2.href='/?auto=1';a2.className='btn white';a2.textContent='다시 찍기';sb.insertBefore(a2,$('saveHint'))}
+      if(loc){const sb=$('saveBox');const a2=document.createElement('a');a2.href='/?auto=1';a2.className='btn white';a2.textContent='다시 찍기';sb.insertBefore(a2,$('saveHint'));const gd=document.querySelector('#got .dock'),a3=a2.cloneNode(true);a3.id='retake';gd.insertBefore(a3,gd.querySelector('.hint'))}
       const ph=loc?get('fno-photo-'+pid):await sv.photo(pid);$('none').hidden=true;
       if(ph)showGot(ph);else none('missing')}
     else{const id=await sv.claim();
