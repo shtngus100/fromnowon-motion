@@ -293,6 +293,17 @@ nav.site a:hover,nav.site a[aria-current=page]{color:#fff}
 @media (min-width:744px){nav.site .in{padding:20px 40px;font-size:16px}}
 @media (min-width:1024px){nav.site .in{padding:20px 140px}}
 body.has-nav #ui{top:calc(50% + var(--navh,0px)/2)}
+/* ── 세로 화면(폰): 860 × var(--uh) 무대 ── */
+body.portrait #ui{width:860px;height:var(--uh)}
+body.portrait .dial{left:514px;top:132px}
+body.portrait .intro{top:800px;width:760px}
+body.portrait .tapcam{top:1060px}
+body.portrait .gpanel{top:160px;width:440px}
+body.portrait .posebox{left:548px;top:500px}
+body.portrait .head{width:788px}
+body.portrait .stack{left:197px;top:470px}
+body.portrait .pick .card.gest{left:36px;top:1090px;width:788px}
+body.portrait.v-pick .dial{opacity:0;pointer-events:none}
 @media (prefers-reduced-motion:reduce){#bg,#jelly{animation:none}}
 </style>
 </head>
@@ -476,7 +487,11 @@ function resize(){
   DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;
   field.width=Math.round(W*DPR);field.height=Math.round(H*DPR);fx.setTransform(DPR,0,0,DPR,0,0);
   const NAVH=document.body.classList.contains('has-nav')?(W>=744?64:52):0;document.documentElement.style.setProperty('--navh',NAVH+'px');
-  S=Math.min(W/1366,(H-NAVH)/1024);document.documentElement.style.setProperty('--s',S);
+  // 폰처럼 세로 화면: 860 폭 세로 무대(최소 높이 1700)로 바꿔서 위에서 아래로 배치
+  const PORT=H>W*1.05;document.body.classList.toggle('portrait',PORT);
+  if(PORT){S=Math.min(W/860,(H-NAVH)/1700);document.documentElement.style.setProperty('--uh',((H-NAVH)/S)+'px')}
+  else S=Math.min(W/1366,(H-NAVH)/1024);
+  document.documentElement.style.setProperty('--s',S);try{if(HW.ready)hwLayout(true)}catch(e){}
   if(GLFX)CamFX.resize(W,H,+(QS.get('dpr')||DPR));if(FIG3D)Fig3D.resize(276,510,Math.min(DPR*S,figQ));if(PMV)PoseMedia.resize(276,516,Math.min(2,DPR*S));
 }
 addEventListener('resize',resize);resize();
@@ -522,7 +537,8 @@ function hwLayout(instant){
   HW.cv.style.width=(m.w/HW.K*s)+'px';HW.cv.style.height=(m.h/HW.K*s)+'px';
   const inkL=28*s,inkMid=(80*2-m.rowOffset2x)/2*s;
   const guide=body.classList.contains('guide');
-  const k=guide?.47:1, ax=61, ay=guide?178:474;
+  const port=body.classList.contains('portrait');
+  const k=guide?.47:1, ax=61, ay=guide?178:(port?660:474);
   const el=$('hw');if(instant)el.style.transition='none';
   el.style.transform=`translate(${ax-inkL*k}px,${ay-inkMid*k}px) scale(${k})`;
   if(instant){el.offsetWidth;el.style.transition=''}
