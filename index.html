@@ -327,16 +327,21 @@ body.portrait .pending{top:84px}
 /* 고르기: 제목 → 사진 → 버튼 카드(손 인식 부분은 빼고 버튼만) */
 body.portrait .head{left:var(--px);top:150px;width:calc(600px - var(--px)*2)}
 body.portrait .label{font-size:24px}
-body.portrait .title{font-size:46px}
-body.portrait .kolead{font-size:28px}
-body.portrait .stack{top:390px;height:calc(var(--uh) - 660px);width:calc((var(--uh) - 660px)*.8);left:calc(300px - (var(--uh) - 660px)*.4)}
-body.portrait .pick .card.gest{left:var(--px);top:calc(var(--uh) - 240px);width:calc(600px - var(--px)*2);height:196px;padding:24px}
-body.portrait .pick .card.gest .clabel,body.portrait .pick .card.gest .mirror,body.portrait .pick .card.gest .track,body.portrait .pick .card.gest .gstate,body.portrait .pick .card.gest .dots{display:none}
-body.portrait .pick .card.gest .seg{left:24px;right:auto;top:24px}
-body.portrait .pick .card.gest .seg button{height:38px;font-size:18px;padding:0 18px}
-body.portrait .pick .card.gest .ctitle{display:none}
-body.portrait .pbtns{left:24px;right:24px;bottom:24px;flex-wrap:wrap;row-gap:4px}
-body.portrait .pbtns .btn{height:64px;font-size:21px;padding:0 28px}
+body.portrait .title{font-size:40px}
+body.portrait .kolead{font-size:26px}
+body.portrait .stack{top:368px;height:calc(var(--uh) - 800px);width:calc((var(--uh) - 800px)*.8);left:calc(300px - (var(--uh) - 800px)*.4)}
+/* 폰 고르기 카드: 부스와 같은 손동작 카드(손 미리보기, 좌우 트랙, 상태 문구) + 버튼. 여러 장 고르기는 폰에서 숨김 */
+body.portrait .pick .card.gest{left:var(--px);top:calc(var(--uh) - 410px);width:calc(600px - var(--px)*2);height:380px;padding:24px}
+body.portrait .pick .card.gest .seg{display:none}
+body.portrait .pick .card.gest .clabel{font-size:18px}
+body.portrait .pick .card.gest .ctitle{margin-top:10px;font-size:30px}
+body.portrait .pick .card.gest .mirror{right:24px;top:24px;width:136px;height:102px}
+body.portrait .pick .card.gest .dots{margin-top:12px}
+body.portrait .pick .card.gest .track{margin-top:22px;height:60px}
+body.portrait .pick .card.gest .track .lt,body.portrait .pick .card.gest .track .rt{font-size:19px}
+body.portrait .pick .card.gest .gstate{font-size:19px;margin-top:12px}
+body.portrait .pbtns{left:24px;right:24px;bottom:24px}
+body.portrait .pbtns .btn{height:60px;font-size:20px;padding:0 26px}
 body.portrait .pbtns .link{font-size:18px}
 body.portrait.v-pick .dial,body.portrait.guide .dial,body.portrait.count .dial{opacity:0;pointer-events:none}
 body.sheet nav.site a{color:rgba(75,64,59,.4)}body.sheet nav.site a[aria-current=page],body.sheet nav.site a:hover{color:#4B403B}
@@ -1120,7 +1125,7 @@ function cancelBurst(){burstGen++;$('count').hidden=true;$('shot').hidden=true;$
 
 /* ================== 3장 중 고르기(한 장 또는 여러 장) ================== */
 let order=[],deleted=0,deciding=false,pickMulti=false,kept=[],hist=[];
-function openPick(){
+function openPick(){if(ONEHAND())pickMulti=false;
   mode='pick';setBody('pick');deleted=0;deciding=false;kept=[];hist=[];gReset(null);
   dialSet({orb:true,label:'3 shots',pill:'Pick one',icon:'photos'});
   const st=$('stack');st.innerHTML='';
@@ -1141,7 +1146,7 @@ function layoutStack(){
 function pickTexts(){
   $('pickMode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.m==='multi')===pickMulti));
   $('pickTitle').textContent=pickMulti?'Choose your favorites.':'Choose your favorite.';
-  $('pickKo').textContent=ONEHAND()?'사진을 오른쪽으로 밀면 저장,\n왼쪽으로 밀면 삭제돼요':'손을 가운데에 두었다가 넘겨요\n오른쪽은 저장, 왼쪽은 삭제';
+  $('pickKo').textContent='손을 가운데에 두었다가 넘겨요\n오른쪽은 저장, 왼쪽은 삭제';
   $('btnKeep').textContent=pickMulti?'Keep':'Keep this';
   $('btnDone').hidden=!(pickMulti&&kept.length>0);$('doneN').textContent=kept.length;
   if(mode==='pick')$('dPill').textContent=pickMulti?(kept.length?`${kept.length} kept`:'Pick several'):'Pick one';
