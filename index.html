@@ -284,9 +284,15 @@ body.sheet .ring .tr{stroke:rgba(255,140,77,.16)}body.sheet .ring .pr{stroke:var
 
 .mode{position:absolute;left:47px;bottom:22px;font:500 11px/1 var(--f-en);letter-spacing:.04em;color:rgba(255,255,255,.7)}
 body.sheet .mode{color:rgba(75,64,59,.35)}
-nav.site{position:fixed;top:10px;right:16px;z-index:20;display:flex;gap:16px;font:400 13px/1.6 var(--f-en)}
-nav.site a{color:#fff;text-decoration:none;opacity:.6}
-nav.site a[aria-current=page]{opacity:1}
+/* 내비: 홈(fromnowon.vercel.app) 내비와 같은 규칙(Inter Regular 13/16, 좌우 20/40/140, 1440 폭 가운데). 모션 탭만 투명 배경 + 흰 글씨 */
+@font-face{font-family:"Inter";src:url(/booth-assets/fonts/inter/inter-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+nav.site{position:fixed;top:0;left:0;right:0;z-index:20;background:transparent;pointer-events:none}
+nav.site .in{max-width:1440px;margin:0 auto;display:flex;gap:24px;padding:16px 20px;font:400 13px/1.5 "Inter",-apple-system,sans-serif}
+nav.site a{pointer-events:auto;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s}
+nav.site a:hover,nav.site a[aria-current=page]{color:#fff}
+@media (min-width:744px){nav.site .in{padding:20px 40px;font-size:16px}}
+@media (min-width:1024px){nav.site .in{padding:20px 140px}}
+body.has-nav #ui{top:calc(50% + var(--navh,0px)/2)}
 @media (prefers-reduced-motion:reduce){#bg,#jelly{animation:none}}
 </style>
 </head>
@@ -469,7 +475,8 @@ let W=0,H=0,DPR=1,S=1;
 function resize(){
   DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;
   field.width=Math.round(W*DPR);field.height=Math.round(H*DPR);fx.setTransform(DPR,0,0,DPR,0,0);
-  S=Math.min(W/1366,H/1024);document.documentElement.style.setProperty('--s',S);
+  const NAVH=document.body.classList.contains('has-nav')?(W>=744?64:52):0;document.documentElement.style.setProperty('--navh',NAVH+'px');
+  S=Math.min(W/1366,(H-NAVH)/1024);document.documentElement.style.setProperty('--s',S);
   if(GLFX)CamFX.resize(W,H,+(QS.get('dpr')||DPR));if(FIG3D)Fig3D.resize(276,510,Math.min(DPR*S,figQ));if(PMV)PoseMedia.resize(276,516,Math.min(2,DPR*S));
 }
 addEventListener('resize',resize);resize();
@@ -1342,7 +1349,7 @@ function apiBackend(){const j=async(u,o)=>{const r=await fetch(u,o);if(!r.ok)thr
 let backend=demoBackend();
 const modeTag=$('modeTag');
 if(ST==='web'){backend=localBackend();
-  const nv=document.createElement('nav');nv.className='site';nv.innerHTML='<a href="https://fromnowon.vercel.app">home</a><a href="https://fromnowon-uxax.vercel.app">uxax</a><a href="/" aria-current="page">motion</a>';document.body.appendChild(nv);
+  const nv=document.createElement('nav');nv.className='site';nv.innerHTML='<div class="in"><a href="https://fromnowon.vercel.app">home</a><a href="https://fromnowon-uxax.vercel.app">uxax</a><a href="/" aria-current="page">motion</a></div>';document.body.appendChild(nv);document.body.classList.add('has-nav');resize();
   modeTag.textContent='WEB · 고르면 바로 꾸미기'}
 if(ST!=='web'&&!FIREBASE_CONFIG&&location.protocol.startsWith('http'))fetch('/api/status?id=probe').then(r=>{if(r.ok){backend=apiBackend();modeTag.textContent=''}else setModeTag('DEMO · 저장소 연결 전')}).catch(()=>{setModeTag('DEMO · 저장소 연결 전')});
 if(FIREBASE_CONFIG){firebaseBackend(FIREBASE_CONFIG).then(b=>{backend=b;modeTag.textContent=''}).catch(e=>{console.warn(e);modeTag.textContent='SERVER · 연결 실패, DEMO'})}
