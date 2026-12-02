@@ -416,8 +416,8 @@ body.palmfig .pvee{display:flex}body.palmfig .pvee .pv{display:none}body.palmfig
     <div class="head">
       <div class="label" id="pickCount">Pick one · 1 of 3</div>
       <h2 class="title" id="pickTitle">Choose your favorite.</h2>
-      <p class="kolead" id="pickKo">손을 들어 오른쪽으로 넘기면 저장,
-왼쪽으로 넘기면 삭제돼요</p>
+      <p class="kolead" id="pickKo">손을 가운데에 두었다가 넘겨요
+오른쪽은 저장, 왼쪽은 삭제</p>
     </div>
     <div class="card gest hit" id="gest">
       <div class="clabel"><span class="badge"><svg width="19" height="19" viewBox="0 0 19 19" fill="none"><path d="M6.5 9.5V4.6a1.3 1.3 0 0 1 2.6 0v4.2M9.1 8.6V3.4a1.3 1.3 0 0 1 2.6 0v5.4M11.7 8.8V4.7a1.3 1.3 0 0 1 2.6 0v6.2c0 3-2.1 5.3-5 5.3-2 0-3.2-.9-4.2-2.5L3.4 10.6a1.2 1.2 0 0 1 2-1.3l1.1 1.4" stroke="#4B403B" stroke-width="1.06" stroke-linecap="round"/></svg></span>Hand gesture</div>
@@ -1134,7 +1134,7 @@ function layoutStack(){
 function pickTexts(){
   $('pickMode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.m==='multi')===pickMulti));
   $('pickTitle').textContent=pickMulti?'Choose your favorites.':'Choose your favorite.';
-  $('pickKo').textContent=ONEHAND()?'사진을 오른쪽으로 밀면 저장,\n왼쪽으로 밀면 삭제돼요':'손을 들어 오른쪽으로 넘기면 저장,\n왼쪽으로 넘기면 삭제돼요';
+  $('pickKo').textContent=ONEHAND()?'사진을 오른쪽으로 밀면 저장,\n왼쪽으로 밀면 삭제돼요':'손을 가운데에 두었다가 넘겨요\n오른쪽은 저장, 왼쪽은 삭제';
   $('btnKeep').textContent=pickMulti?'Keep':'Keep this';
   $('btnDone').hidden=!(pickMulti&&kept.length>0);$('doneN').textContent=kept.length;
   if(mode==='pick')$('dPill').textContent=pickMulti?(kept.length?`${kept.length} kept`:'Pick several'):'Pick one';
@@ -1168,7 +1168,7 @@ function flyOut(el,dir){el.dataset.gone=dir;const x=(dir==='keep'?1:-1)*1400;el.
      카드는 지금 셀 수 있는 방향으로 움직일 때만 손을 따라 기울어짐 */
 const G={st:'idle',x:0,y:0,C:0,seenT:0,over:0,overDir:0,th:150,r:0,hist:[],src:'',last:null,tp:null,ext:null,mdir:0,used:null};
 function gReset(el){if(G.st!=='idle'&&el&&!deciding){el.classList.remove('drag');labs(el,0);layoutStack()}
-  G.st='idle';G.r=0;G.over=0;G.hist=[];G.last=null;G.tp=null;G.mdir=0;G.used=null;const gest=$('gest');gest.classList.remove('on','l','r');$('handDot').style.left='50%'}
+  G.st='idle';G.arm=null;G.zt=0;G.r=0;G.over=0;G.hist=[];G.last=null;G.tp=null;G.mdir=0;G.used=null;const gest=$('gest');gest.classList.remove('on','l','r');$('handDot').style.left='50%'}
 function palmOf(h){const p=h.pts;let x=0,y=0;for(const i of[0,5,9,13,17]){x+=p[i].x;y+=p[i].y}return{x:x/5,y:y/5}}
 // 따라갈 수 있는 손 목록: 손가락 점 손과 몸 자세 손목(손가락 점으로 이미 잡힌 손은 빼고)
 function handCands(){const C=[];
@@ -1200,38 +1200,25 @@ function handGesture(now,dt){
   else G.th+=(th-G.th)*.05;
   G.x=cur.x;G.y=cur.y;G.src=cur.src;
   G.hist.push([now,cur.x,cur.y]);while(G.hist.length&&now-G.hist[0][0]>2600)G.hist.shift();
-  G.C+=(cur.x-G.C)*Math.min(1,dt/.8);
-  const still=ms=>{const q=G.hist.filter(e=>now-e[0]<=ms),xs=q.map(e=>e[1]);return q.length>=3&&now-q[0][0]>=ms-80&&Math.max(...xs)-Math.min(...xs)<G.th*.35};
-  // 마지막 결정 뒤 상태: 그 방향 끝, 되돌아왔는지, 처음부터인지
-  const L=G.last;
-  if(L){if((cur.x-L.ext)*L.dir>0)L.ext=cur.x;if((L.ext-cur.x)*L.dir>=G.th*.5)L.rev=true;
-    if((Math.abs(cur.x-L.S)<G.th*.5&&still(600))||still(2500))G.last=null}
-  const ok=d=>{const l=G.last;if(!l)return true;if(now-l.t<350)return false;
-    if(d===l.dir)return l.rev;                                          // 같은 방향: 손이 넘길 거리의 절반 넘게 되돌아온 뒤 새로 휘두른 것만(한 번 휘두르는 중 흔들림으로 두 장 넘어가지 않게)
-    return d>0?cur.x>l.S+G.th:cur.x<l.S-G.th};                          // 반대 방향: 시작 자리를 넘길 거리만큼 지나야
-  // 2) 휘두르기: 손이 방향을 바꾼 자리(tp)에서 지금까지 간 거리. 멈춰 있으면 출발점을 지금 자리로 새로 잡음
-  const x=cur.x,jit=G.th*.12;
-  const q25=G.hist.filter(e=>now-e[0]<=250),x25=q25.map(e=>e[1]),lo25=Math.min(...x25),hi25=Math.max(...x25);
-  const resting=q25.length>=3&&now-q25[0][0]>=170&&hi25-lo25<jit*2;   // 멈춰 있음(출발점 새로 잡기는 휘두르기 판정 뒤에)
-  if(G.mdir===0){if(Math.abs(x-G.tp.x)>jit){G.mdir=x>G.tp.x?1:-1;G.ext={x,y:cur.y,t:now}}}
-  else if((x-G.ext.x)*G.mdir>0)G.ext={x,y:cur.y,t:now};                          // 같은 방향으로 더 감
-  else if((G.ext.x-x)*G.mdir>jit){G.tp=G.ext;G.mdir=-G.mdir;G.ext={x,y:cur.y,t:now}}   // 되돌아섬: 그 끝이 새 출발점
-  let dir=0,S=0,big=false;
-  if(G.mdir&&G.tp!==G.used){const disp=(x-G.tp.x)*G.mdir;
-    if(disp>=G.th&&now-G.tp.t<=700&&Math.abs(cur.y-G.tp.y)<disp*.7){dir=G.mdir;S=G.tp.x;big=disp>=G.th*1.15||resting}}   // 0.7초 안의 빠른 옆 휘두르기만. 휘두르고 멈췄으면 바로(느린 기기에서 놓치지 않게)
-  if(dir&&ok(dir)&&el&&!deciding){if(G.overDir===dir)G.over++;else{G.over=1;G.overDir=dir}
-    if(G.over>=2||big){G.last={t:now,dir,S,ext:cur.x,rev:false};G.used=G.tp;G.over=0;G.r=0;   // 두 장면 연달아 넘었을 때 결정(한 장면 튐 방지). 이 휘두르기는 다 씀
-      gest.classList.remove('on','l','r');dot.style.left='50%';el.classList.remove('drag');decide(dir>0?'keep':'drop');
-      drawMirror(cur);return}}
-  else G.over=0;
-  if(resting){G.tp={x:(hi25+lo25)/2,y:cur.y,t:now};G.ext=G.tp;G.mdir=0}   // 판정 뒤에: 멈춘 자리 가운데가 새 출발점
-  const r=clamp((cur.x-G.C)/G.th,-1.25,1.25);G.r=r;
-  // 3) 화면 표시: 손 점은 늘 손을 따라가고, 카드는 지금 셀 수 있는 방향으로 움직일 때만 기울어짐
-  gest.classList.add('on');gest.classList.toggle('r',r>.15);gest.classList.toggle('l',r<-.15);
-  dot.style.left=`${50+r*36}%`;
-  if(el&&!deciding){if(Math.abs(r)>.05&&ok(r>0?1:-1)){el.classList.add('drag');const px=r*180;el.style.transform=`translateX(${px}px) rotate(${px/18}deg)`;labs(el,r)}
+  // 12/03: 가운데에서 출발하는 넘기기만 셈. 손이 화면 가운데(좌우 폭 ±zone)에 0.25초 머물면 준비(arm),
+  //   준비된 자리에서 넘길 거리만큼 0.9초 안에 왼쪽/오른쪽으로 가면 삭제/저장. 가운데를 벗어나 천천히 옮기면 준비가 풀림.
+  //   한 장 넘긴 뒤에는 손이 다시 가운데로 와야 다음 장을 셈(손을 옮기는 동작으로 넘어가지 않게)
+  const x=cur.x,CX=W/2,zone=Math.max(G.th*.45,camW*.05),inZ=Math.abs(x-CX)<zone;
+  if(!G.arm){if(inZ&&!deciding){G.zt=G.zt||now;if(now-G.zt>=250)G.arm={x,out:0}}else G.zt=0}
+  else{
+    if(inZ){G.arm.x+=(x-G.arm.x)*.3;G.arm.out=0}else if(!G.arm.out)G.arm.out=now;
+    const disp=x-G.arm.x;
+    if(G.arm.out&&now-G.arm.out>900){G.arm=null;G.zt=0}
+    else if(Math.abs(disp)>=G.th&&el&&!deciding){const dir=disp>0?1:-1;G.arm=null;G.zt=0;G.r=0;
+      gest.classList.remove('on','l','r');dot.style.left='50%';el.classList.remove('drag');decide(dir>0?'keep':'drop');drawMirror(cur);return}
+  }
+  const r=G.arm?clamp((x-G.arm.x)/G.th,-1.25,1.25):0;G.r=r;
+  // 3) 화면 표시: 손 점은 늘 손 자리(가운데 기준)를 따라가고, 준비됐을 때만 주황으로 바뀌고 카드가 손을 따라 기울어짐
+  gest.classList.toggle('on',!!G.arm);gest.classList.toggle('r',r>.15);gest.classList.toggle('l',r<-.15);
+  dot.style.left=`${50+clamp((x-CX)/(G.th*1.25),-1.2,1.2)*36}%`;
+  if(el&&!deciding){if(G.arm&&Math.abs(r)>.05){el.classList.add('drag');const px=r*180;el.style.transform=`translateX(${px}px) rotate(${px/18}deg)`;labs(el,r)}
     else if(el.classList.contains('drag')){el.classList.remove('drag');labs(el,0);layoutStack()}}
-  $('gState').textContent='손 인식됨. 좌우로 넘겨 보세요';
+  $('gState').textContent=G.arm?'좋아요. 이제 좌우로 넘겨 보세요':'손을 화면 가운데로 가져와 주세요';
   drawMirror(cur);
 }
 // 손 인식 미리보기(카드 오른쪽 위): 좌우 반전한 카메라에 손가락 선과 팔 선(따라가는 손은 주황), 넘길 자리 점선(오른쪽 주황 = 저장, 왼쪽 흰색 = 삭제)
