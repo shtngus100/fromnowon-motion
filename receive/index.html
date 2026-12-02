@@ -305,7 +305,7 @@ button{cursor:pointer}
     <div class="dock fdock">
       <div class="prog" id="prog"><span class="lb">Color</span><div class="ptrack"><i id="pbar"></i></div><b id="pnum">0%</b></div>
       <div class="dock" id="saveBox" hidden>
-        <div class="btn2"><button class="btn orange" id="save" type="button"><span class="ic" data-icon="save" data-color="#fff"></span><span id="saveLabel">사진 저장</span></button><button class="btn white" id="share" type="button"><span class="ic" data-icon="share"></span>공유</button></div>
+        <div class="btn2"><button class="btn orange" id="save" type="button"><span class="ic" data-icon="save" data-color="#fff"></span><span id="saveLabel">사진 저장</span></button><button class="btn white" id="share" type="button"><span class="ic" data-icon="insta"></span>스토리 공유</button></div>
         <p class="hint" id="saveHint">저장이 안 되면 사진을 길게 눌러 저장하세요</p>
       </div>
     </div>
@@ -327,6 +327,7 @@ const IC={
   eraser:['M20 39L9.5 28.5C8.1 27.1 8.1 24.9 9.5 23.5L25.5 7.5C26.9 6.1 29.1 6.1 30.5 7.5L40.5 17.5C41.9 18.9 41.9 21.1 40.5 22.5L24 39H20Z','M17.5 15.5L32.5 30.5','M24 39H40'],
   add:['M24 11V37M11 24H37'],
   share:['M39 9L9 21L21 27L27 39L39 9Z','M21 27L39 9'],
+  insta:['M16 9H32C35.9 9 39 12.1 39 16V32C39 35.9 35.9 39 32 39H16C12.1 39 9 35.9 9 32V16C9 12.1 12.1 9 16 9Z','M30.5 24C30.5 27.6 27.6 30.5 24 30.5C20.4 30.5 17.5 27.6 17.5 24C17.5 20.4 20.4 17.5 24 17.5C27.6 17.5 30.5 20.4 30.5 24Z','M33 15V15.2'],
   save:['M24 9V29','M15.5 20.5L24 29L32.5 20.5','M10 33V38H38V33']
 };
 const iconSVG=(n,c='#4B403B',sw=2.4,rot=0)=>`<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><g${rot?` transform="rotate(${rot} 24 24)"`:''} stroke="${c}" stroke-width="${sw}" stroke-linejoin="round">${IC[n].map(d=>`<path d="${d}"/>`).join('')}</g></svg>`;
@@ -705,7 +706,28 @@ let readyFiles=null;
 async function finalFiles(){const list=finals.length?finals:[colC],n=list.length,base=`fromnowon_${pad4(PH?PH.no:1)}`;
   const blobs=await Promise.all(list.map(cv=>new Promise(r=>cv.toBlob(r,'image/jpeg',.92))));
   return blobs.map((b,i)=>new File([b],n>1?`${base}_${i+1}.jpg`:`${base}.jpg`,{type:'image/jpeg'}))}
-function prepFiles(){readyFiles=null;finalFiles().then(f=>{readyFiles=f})}
+function prepFiles(){readyFiles=null;storyFiles=null;finalFiles().then(f=>{readyFiles=f});makeStories().then(f=>{storyFiles=f})}
+/* 인스타 스토리 공유(12/03): 완성 카드를 9:16 스토리 이미지로 만들어 공유 시트로 바로 보냄.
+   관람객은 버튼 한 번만 누르면 됨. 모션 탭 링크는 클립보드에 조용히 복사(원하면 링크 스티커에 붙여넣기)
+   누른 카드는 /api/story로 버전별(web/exhibition/ddp) 아카이빙 */
+const MOTION_URL='https://fromnowon-motion.vercel.app/';
+let storyFiles=null,storyThumbs=[];
+function storyOf(cv){const W=1080,H=1920,c=mk(W,H),g=c.getContext('2d');
+  // 배경: 카드 색을 크게 흐리게 깔고 살짝 밝게
+  const k=Math.max(W/cv.width,H/cv.height)*1.15;g.filter='blur(60px) saturate(1.1)';g.drawImage(cv,(W-cv.width*k)/2,(H-cv.height*k)/2,cv.width*k,cv.height*k);g.filter='none';
+  g.fillStyle='rgba(255,255,255,.18)';g.fillRect(0,0,W,H);
+  // 카드: 가운데, 둥근 모서리와 그림자
+  const cw=W*.8,ch=cw*cv.height/cv.width,x=(W-cw)/2,y=(H-ch)/2-30,r=36;
+  const path=()=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+cw,y,x+cw,y+ch,r);g.arcTo(x+cw,y+ch,x,y+ch,r);g.arcTo(x,y+ch,x,y,r);g.arcTo(x,y,x+cw,y,r);g.closePath()};
+  g.save();g.shadowColor='rgba(64,46,31,.28)';g.shadowBlur=60;g.shadowOffsetY=24;path();g.fillStyle='#fff';g.fill();g.restore();
+  g.save();path();g.clip();g.drawImage(cv,x,y,cw,ch);g.restore();
+  return c}
+async function makeStories(){const list=finals.length?finals:[colC],base=`fromnowon_story_${pad4(PH?PH.no:1)}`;
+  const cs=list.map(storyOf);
+  storyThumbs=cs.map(c=>{const t=mk(540,960);t.getContext('2d').drawImage(c,0,0,540,960);return t.toDataURL('image/jpeg',.78)});
+  const blobs=await Promise.all(cs.map(c=>new Promise(r=>c.toBlob(r,'image/jpeg',.92))));
+  return blobs.map((b,i)=>new File([b],cs.length>1?`${base}_${i+1}.jpg`:`${base}.jpg`,{type:'image/jpeg'}))}
+function archiveStories(how){try{storyThumbs.forEach((image,i)=>fetch('/api/story',{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,body:JSON.stringify({image,s:ST,no:PH?PH.no:0,i,how})}).catch(()=>{}))}catch(e){}}
 async function shareFiles(files,extra){
   if(!(navigator.canShare&&navigator.canShare({files})))return 'no';
   try{await navigator.share({files,...extra});return 'ok'}catch(e){return e&&e.name==='AbortError'?'abort':'no'}}
@@ -719,9 +741,14 @@ $('save').addEventListener('click',async()=>{
   $('saveHint').textContent=n>1?`${n}장을 저장했어요. 안 보이면 사진을 길게 눌러 한 장씩 저장하세요`:'저장했어요. 안 보이면 사진을 길게 눌러 저장하세요';
 });
 $('share').addEventListener('click',async()=>{
-  const files=readyFiles||await finalFiles();
-  const r=await shareFiles(files,{title:'from now on',text:'from now on'});
-  if(r==='no')$('saveHint').textContent='이 브라우저에서는 바로 공유가 안 돼요. 사진을 길게 눌러 저장한 뒤 공유해 주세요';
+  try{navigator.clipboard&&navigator.clipboard.writeText(MOTION_URL).catch(()=>{})}catch(e){}
+  const files=storyFiles||await makeStories();
+  const r=await shareFiles(files,{});
+  if(r==='ok'){archiveStories('share');$('saveHint').textContent='모션 링크도 복사돼 있어요';return}
+  if(r==='abort')return;
+  // 공유 시트가 없는 브라우저(컴퓨터 등): 스토리 이미지를 내려받음
+  await downloadFiles(files);archiveStories('download');
+  $('saveHint').textContent='스토리용 이미지를 저장했어요. 인스타 스토리에 올려 주세요';
 });
 </script>
 </body>

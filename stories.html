@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>from now on · story archive</title>
+<style>
+body{margin:0;background:#F4F2EF;color:#4B403B;font:14px/1.5 "Pretendard Variable",Pretendard,-apple-system,sans-serif}
+header{position:sticky;top:0;display:flex;gap:8px;align-items:center;padding:16px 20px;background:#F4F2EF}
+header b{margin-right:auto;font-size:16px}
+button{border:0;border-radius:16px;padding:6px 14px;background:rgba(75,64,59,.08);color:inherit;font:inherit;cursor:pointer}
+button.on{background:#4B403B;color:#fff}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding:0 20px 40px}
+figure{margin:0}figure img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:12px;display:block;background:#e9e5e0}
+figcaption{font-size:12px;color:rgba(75,64,59,.55);margin-top:4px}
+#more{display:block;margin:0 auto 40px}
+</style></head><body>
+<header><b>story archive</b><button data-s="web" class="on">웹</button><button data-s="exhibition">전시</button><button data-s="ddp">DDP</button><span id="n"></span></header>
+<main id="g"></main><button id="more" hidden>더 보기</button>
+<script>
+const key=new URLSearchParams(location.search).get('key')||'';let s='web',from=0;
+async function load(reset){if(reset){from=0;g.innerHTML=''}
+  const r=await fetch(`/api/story?key=${encodeURIComponent(key)}&s=${s}&from=${from}`);
+  if(!r.ok){g.innerHTML='<p>열람 키가 필요해요</p>';return}
+  const j=await r.json();n.textContent=j.total+'장';
+  j.items.forEach(it=>{const f=document.createElement('figure');f.innerHTML=`<img src="${it.image}" alt=""><figcaption>#${String(it.no).padStart(4,'0')} · ${new Date(it.at).toLocaleString('ko-KR')}</figcaption>`;g.appendChild(f)});
+  from+=j.items.length;more.hidden=from>=j.total}
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{s=b.dataset.s;document.querySelectorAll('[data-s]').forEach(x=>x.classList.toggle('on',x===b));load(true)});
+more.onclick=()=>load(false);load(true);
+</script></body></html>
