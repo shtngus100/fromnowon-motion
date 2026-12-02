@@ -740,15 +740,15 @@ $('save').addEventListener('click',async()=>{
   await downloadFiles(files);
   $('saveHint').textContent=n>1?`${n}장을 저장했어요. 안 보이면 사진을 길게 눌러 한 장씩 저장하세요`:'저장했어요. 안 보이면 사진을 길게 눌러 저장하세요';
 });
+// 12/03: 스토리 공유 = 폰에 스토리 이미지를 저장하고 바로 인스타 스토리 카메라를 엶(사진은 관람객이 스토리에서 고름)
+const isMobile=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 $('share').addEventListener('click',async()=>{
   try{navigator.clipboard&&navigator.clipboard.writeText(MOTION_URL).catch(()=>{})}catch(e){}
   const files=storyFiles||await makeStories();
-  const r=await shareFiles(files,{});
-  if(r==='ok'){archiveStories('share');$('saveHint').textContent='모션 링크도 복사돼 있어요';return}
-  if(r==='abort')return;
-  // 공유 시트가 없는 브라우저(컴퓨터 등): 스토리 이미지를 내려받음
-  await downloadFiles(files);archiveStories('download');
-  $('saveHint').textContent='스토리용 이미지를 저장했어요. 인스타 스토리에 올려 주세요';
+  await downloadFiles(files);archiveStories(isMobile?'share':'download');
+  if(!isMobile){$('saveHint').textContent='스토리용 이미지를 저장했어요';return}
+  $('saveHint').textContent='사진을 저장했어요 · 인스타 스토리를 여는 중';
+  setTimeout(()=>{location.href='instagram://story-camera'},900);
 });
 </script>
 </body>
