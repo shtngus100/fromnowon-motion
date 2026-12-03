@@ -817,6 +817,7 @@ const WAVE={id:'onearm',media:'bottle',en:'Hold with one arm.',ko:'한 팔로 �
 let curPose=POSES[0],poseOK=false,lastPose=-1;
 try{lastPose=+(localStorage.getItem('fno-last-pose')??-1)}catch(e){}
 function pickPose(){
+  if(ONEHAND())return WAVE;
   const q=QS.get('pose');if(q){const i=POSES.findIndex((p,k)=>p.id===q||String(k+1)===q);if(i>=0)return POSES[i]}
   let i;do{i=Math.floor(Math.random()*POSES.length)}while(i===lastPose&&POSES.length>1);
   lastPose=i;try{localStorage.setItem('fno-last-pose',i)}catch(e){}return POSES[i];
@@ -990,7 +991,7 @@ function loop(now){
   {const gc=groupCX();if(gc!=null)personCX=gc}
   // 단계 판정(여러 명이면 누구든 자세를 맞추면 됨)
   const nP=PEOPLE.filter(p=>presenceOf(p.raw)>=1).length;
-  if(mode==='guide'&&PEOPLE.length&&$('confirm').hidden&&!window.__freeze){
+  if(mode==='guide'&&(PEOPLE.length||ONEHAND())&&$('confirm').hidden&&!window.__freeze){
     if(step===1){
       // window.__fakePose와 __fakeV는 미리보기 시연용(카메라 없이 자세와 브이를 한 것으로 침)
       let any=!!window.__fakePose,sw=0;
@@ -1004,7 +1005,7 @@ function loop(now){
       $('dLabel').textContent=poseOK?(curPose.id==='rock'?'Keep rocking':'Hold still'):'Tracking';$('dPill').textContent=poseOK?(curPose.id==='rock'?`${Math.min(3,Math.floor(sw))} of 3`:'1 second'):(nP>1?`${nP} people`:'Live');
       if(holdP>=1)toStep2(now);
     }else if(step===2){
-      vNow=window.__fakeV?{fake:1}:raisedV();vT=vNow?vT+dt:Math.max(0,vT-dt*2);ring(vT>0?vT/.35:null);
+      vNow=window.__fakeV?{fake:1}:(ONEHAND()?HL.find(h=>h.score>=.6&&vOf(h))||null:raisedV());vT=vNow?vT+dt:Math.max(0,vT-dt*2);ring(vT>0?vT/.35:null);
       if(vT>=.35){vT=0;ring(null);requestShoot()}
       if(now-stepT>25000){step=1;setSteps();dialSet({orb:true,label:'Tracking',pill:'Live',icon:'live'})}
     }
