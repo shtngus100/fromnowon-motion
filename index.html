@@ -265,6 +265,12 @@ body.sheet .ring .tr{stroke:rgba(255,140,77,.16)}body.sheet .ring .pr{stroke:var
 .hand .card.steps2{left:482px;top:482px;width:848px;height:488px;padding:26px}
 .hand .rows{position:absolute;left:20px;right:20px;bottom:20px;display:flex;flex-direction:column;gap:11px}
 .hand .foot{position:absolute;left:482px;top:990px;width:848px;display:flex;align-items:center;justify-content:space-between;font:400 14px/1 var(--f-en);color:rgba(75,64,59,.45)}
+.hand .hqr{position:absolute;right:26px;top:26px;display:flex;align-items:flex-end;gap:18px}
+.hand .hqr .qcap{display:flex;flex-direction:column;gap:6px;text-align:right;padding-bottom:4px}
+.hand .hqr .qcap b{font:500 17px/1.2 var(--f-en);color:#4B403B}
+.hand .hqr .qcap small{font:400 14px/1.45 var(--f-ko);color:rgba(75,64,59,.55);white-space:pre-line}
+.hand .hqr .qbox{width:176px;height:176px;padding:10px;border-radius:16px;background:#fff;box-shadow:0 0 0 1px rgba(75,64,59,.1)}
+.hand .hqr .qbox svg{display:block;width:100%;height:100%}
 .links{position:absolute;left:508px;top:606px;width:796px;display:grid;grid-template-columns:1fr 1fr;gap:10px;z-index:2}
 .lk{background:#fff;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;box-shadow:0 4px 14px rgba(64,46,31,.05)}
 .lk small{font:500 11px var(--f-ko);color:rgba(75,64,59,.55)}
@@ -458,6 +464,8 @@ QR코드를 인식하면 사진이 전송돼요</p>
     <div class="card c2 steps2">
       <div class="clabel"><span class="badge"><svg width="19" height="19" viewBox="0 0 19 19" fill="none"><path d="M14.0719 7.60539C13.7721 6.61267 13.189 5.7291 12.3942 5.06316C11.5993 4.39723 10.6272 3.97794 9.59734 3.85678C8.56747 3.73562 7.52463 3.91786 6.5969 4.38113C5.66916 4.8444 4.89692 5.56853 4.375 6.46458" stroke-width="1.06" stroke="#4B403B"/><path d="M4.17969 3.61328V6.4653H7.0317" stroke-width="1.06" stroke="#4B403B"/><path d="M4.17969 10.6484C4.4794 11.6412 5.0625 12.5247 5.85739 13.1907C6.65227 13.8566 7.62434 14.2759 8.65421 14.397C9.68408 14.5182 10.7269 14.336 11.6546 13.8727C12.5824 13.4094 13.3546 12.6853 13.8765 11.7892" stroke-width="1.06" stroke="#4B403B"/><path d="M14.0708 14.6411V11.7891H11.2188" stroke-width="1.06" stroke="#4B403B"/></svg></span>On your phone</div>
       <div class="ctitle">3 steps to keep it</div>
+      <div class="hqr" id="hQR" hidden><div class="qcap"><b>Scan the QR</b><small>휴대폰 카메라로 비추면
+사진을 받을 수 있어요</small></div><div class="qbox" id="hQRbox"></div></div>
       <div class="rows" id="rows">
         <div class="row"><span class="n">01</span><i class="dv"></i><span class="t"><b>Unlock your phone</b><small>휴대폰 잠금을 풀어 주세요</small></span><span class="pill">Phone</span></div>
         <div class="row"><span class="n">02</span><i class="dv"></i><span class="t"><b>Tap the dial or scan the QR</b><small>휴대폰 윗면에 다이얼을 대거나 QR코드를 인식해 주세요</small></span><span class="pill">NFC or QR</span></div>
@@ -487,6 +495,7 @@ QR코드를 인식하면 사진이 전송돼요</p>
 <script src="/config.js" onerror="void 0"></script>
 <script src="/booth-assets/frames.js"></script>
 <script src="/booth-assets/camfx.js"></script>
+<script src="/booth-assets/qrcode.js"></script>
 <script src="/booth-assets/figure3d.js"></script>
 <script src="/booth-assets/posemedia.js"></script>
 <script type="module">
@@ -638,7 +647,7 @@ async function loadML(){
     const make=async d=>{
       pose=await PoseLandmarker.createFromOptions(fs,mkOpt(POSE,d,{numPoses:MAXP,minPoseDetectionConfidence:.55,minPosePresenceConfidence:.55,minTrackingConfidence:.55}));
       seg=await ImageSegmenter.createFromOptions(fs,mkOpt(SEG,d,{outputConfidenceMasks:true,outputCategoryMask:false}));
-      hands=await HandLandmarker.createFromOptions(fs,mkOpt(HAND,d,{numHands:Math.min(4,MAXP*2),minHandDetectionConfidence:.5,minHandPresenceConfidence:.5,minTrackingConfidence:.5}));
+      hands=await HandLandmarker.createFromOptions(fs,mkOpt(HAND,d,{numHands:Math.min(4,MAXP*2),minHandDetectionConfidence:.4,minHandPresenceConfidence:.4,minTrackingConfidence:.4}));
     };
     try{await make('GPU');mlStatus='GPU'}catch(e){await make('CPU');mlStatus='CPU'}
   }catch(e){console.warn(e);mlStatus='OFFLINE'}
@@ -704,9 +713,11 @@ function isCradle(lm){
 }
 // 브이: 검지와 중지는 펴서 벌리고 약지와 새끼는 접음(엄지는 보지 않음)
 // 편 손가락은 손끝이 둘째 마디보다 손목에서 멀고, 접은 손가락은 손끝이 둘째 마디보다 손목에 가까움
-function vOf(h){const p=h.pts,d=(a,b)=>Math.hypot(p[a].x-p[b].x,p[a].y-p[b].y),palm=d(0,9)||1;
-  const up=(tip,pip,mcp)=>d(tip,0)>d(pip,0)*1.12&&d(tip,mcp)>palm*.55,dn=(tip,pip,mcp)=>d(tip,0)<d(pip,0)*1.05||d(tip,mcp)<palm*.5;
-  return up(8,6,5)&&up(12,10,9)&&dn(16,14,13)&&dn(20,18,17)&&d(8,12)>d(5,9)*1.3}
+function vOf(h){const p=h.pts,d=(a,b)=>Math.hypot(p[a].x-p[b].x,p[a].y-p[b].y),palm=d(0,9)||1,
+    cx=(p[0].x+p[5].x+p[9].x+p[13].x+p[17].x)/5,cy=(p[0].y+p[5].y+p[9].y+p[13].y+p[17].y)/5,dc=i=>Math.hypot(p[i].x-cx,p[i].y-cy);
+  const up=(tip,pip,mcp)=>d(tip,0)>d(pip,0)*1.06&&d(tip,mcp)>palm*.45,
+    dn=(tip,pip,mcp)=>d(tip,0)<d(pip,0)*1.1||d(tip,mcp)<palm*.6||dc(tip)<palm*.75;
+  return up(8,6,5)&&up(12,10,9)&&dn(16,14,13)&&dn(20,18,17)&&d(8,12)>d(5,9)*1.1}
 // 손의 주인: 손목이 가장 가까운 사람(손목이 멀면 어깨 가운데와 가로 거리로)
 function ownerOf(h){let best=null,bd=1e9;const w=h.pts[0];
   for(const P of PEOPLE){if(!P.L)continue;const m=pm(P.L);
@@ -715,7 +726,11 @@ function ownerOf(h){let best=null,bd=1e9;const w=h.pts[0];
     if(d<bd){bd=d;best=P}}
   return bd<3?best:null}
 // 든 브이: 여러 명 중 누구든 손목이 자기 가슴 위쪽 높이 또는 그보다 위
-function raisedV(){for(const h of HL){if(h.score<.6)continue;const P=ownerOf(h);if(!P)continue;const m=pm(P.L);if(h.pts[0].y<m.sy+m.sw*.6&&vOf(h))return h}return null}
+function raisedV(){for(const h of HL){if(h.score<.45||!vOf(h))continue;const P=ownerOf(h);
+    if(!P){if(h.pts[0].y<H*.8)return h;continue}const m=pm(P.L);if(h.pts[0].y<m.sy+m.sw*.9)return h}return null}
+// 브이가 한두 장면 끊겨도 0.25초는 이어진 걸로 봄(손가락 인식이 장면마다 번갈아 돌아서 깜빡이는 것 보정)
+let vSeen=null,vSeenT=-1;
+function steadyV(raw,now){if(raw){vSeen=raw;vSeenT=now;return raw}return now-vSeenT<.25?vSeen:null}
 // 화면 앞에 섰는지(어깨 폭으로 거리를 봄). 여러 명이면 가장 가까운 사람 기준
 function presence(){let m=0;for(const P of PEOPLE)m=Math.max(m,presenceOf(P.raw));return m}
 function presenceOf(raw){if(!raw)return 0;const a=raw[11],b=raw[12];
@@ -1005,7 +1020,7 @@ function loop(now){
       $('dLabel').textContent=poseOK?(curPose.id==='rock'?'Keep rocking':'Hold still'):'Tracking';$('dPill').textContent=poseOK?(curPose.id==='rock'?`${Math.min(3,Math.floor(sw))} of 3`:'1 second'):(nP>1?`${nP} people`:'Live');
       if(holdP>=1)toStep2(now);
     }else if(step===2){
-      vNow=window.__fakeV?{fake:1}:(ONEHAND()?HL.find(h=>h.score>=.6&&vOf(h))||null:raisedV());vT=vNow?vT+dt:Math.max(0,vT-dt*2);ring(vT>0?vT/.35:null);
+      vNow=window.__fakeV?{fake:1}:steadyV(ONEHAND()?HL.find(h=>h.score>=.45&&vOf(h))||null:raisedV(),performance.now()/1000);vT=vNow?vT+dt:Math.max(0,vT-dt*2);ring(vT>0?vT/.35:null);
       if(vT>=.35){vT=0;ring(null);requestShoot()}
       if(now-stepT>25000){step=1;setSteps();dialSet({orb:true,label:'Tracking',pill:'Live',icon:'live'})}
     }
@@ -1185,7 +1200,7 @@ function gReset(el){if(G.st!=='idle'&&el&&!deciding){el.classList.remove('drag')
 function palmOf(h){const p=h.pts;let x=0,y=0;for(const i of[0,5,9,13,17]){x+=p[i].x;y+=p[i].y}return{x:x/5,y:y/5}}
 // 따라갈 수 있는 손 목록: 손가락 점 손과 몸 자세 손목(손가락 점으로 이미 잡힌 손은 빼고)
 function handCands(){const C=[];
-  for(const h of HL){if(h.score<.6)continue;const p=h.pts,len=Math.hypot(p[0].x-p[9].x,p[0].y-p[9].y);if(len<12)continue;
+  for(const h of HL){if(h.score<.45)continue;const p=h.pts,len=Math.hypot(p[0].x-p[9].x,p[0].y-p[9].y);if(len<12)continue;
     const c=palmOf(h),P=ownerOf(h);C.push({x:c.x,y:c.y,src:'hand',len,m:P&&P.L?pm(P.L):null})}
   for(const P of PEOPLE){if(!P.L||presenceOf(P.raw)<1)continue;const m=pm(P.L);
     for(const wi of[15,16]){const w=P.L[wi],e=P.L[wi-2];if(w.v<.5)continue;const ex=e.v>.4?.4:0,x=w.x+(w.x-e.x)*ex,y=w.y+(w.y-e.y)*ex;
@@ -1287,7 +1302,7 @@ let archGen=0,lastShots=[];
 // imgs: 고른 사진들(찍은 순서). 예전처럼 번호 하나를 줘도 됨
 async function archive(imgs){
   if(!Array.isArray(imgs))imgs=[shots[imgs]];imgs=imgs.filter(Boolean);if(!imgs.length)return;
-  const ag=++archGen,n=imgs.length;lastShots=shots.slice();
+  const ag=++archGen,n=imgs.length;lastShots=shots.slice();$('hQR').hidden=true;
   mode='hand';setBody('hand');$('links').hidden=true;
   [...$('rows').children].forEach(r=>r.classList.remove('done'));
   hText('Dial sync',n>1?'Saving your photos…':'Saving your photo…','잠시만 기다려 주세요');
@@ -1301,7 +1316,7 @@ async function archive(imgs){
     if(ST==='web'){location.href='/receive?p='+encodeURIComponent(r.id);return}pending={id:r.id,no:r.no,img:imgs[0],n};
     $('hMeta').textContent=`#${pad4(r.no)} · ${d.getFullYear()}.${p2(d.getMonth()+1)}.${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
     hText('Dial sync','Tap the dial on your phone.',n>1?`휴대폰 윗면에 다이얼을 대거나\nQR코드를 인식하면 사진 ${n}장이 전송돼요`:'휴대폰 윗면에 다이얼을 대거나\nQR코드를 인식하면 사진이 전송돼요');
-    dialSet({orb:true,label:`#${pad4(r.no)}`,pill:'Tap your phone',icon:'phone',wait:true});
+    dialSet({orb:true,label:`#${pad4(r.no)}`,pill:'Tap your phone',icon:'phone',wait:true});showQR(receiveUrl());
     stopClaimWatch();claimUnsub=backend.onClaimed(r.id,onClaimed);
   }catch(e){if(ag!==archGen)return;console.warn(e);hText('Dial sync','Couldn’t save it.','인터넷 연결을 확인하고 다시 찍어 주세요');dialSet({orb:false,label:'Offline',pill:'Try again',icon:null,wait:false})}
 }
@@ -1316,8 +1331,10 @@ function drawHandPhotos(imgs){
 }
 const RECEIVE_PAGE=location.protocol==='file:'?'receive/index.html':'/'+(ST==='web'?'':ST+'/')+'receive';
 const receiveUrl=id=>{const u=new URL(RECEIVE_PAGE,location.href);if(id)u.searchParams.set('p',id);return u.href};
+// 다이얼 화면 QR: 다이얼(NFC)과 같은 주소라, 찍으면 지금 기다리는 사진을 그 폰이 받아감
+function showQR(url){try{const q=qrcode(0,'M');q.addData(url);q.make();$('hQRbox').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true});$('hQR').hidden=false}catch(e){console.warn(e);$('hQR').hidden=true}}
 function onClaimed(){
-  stopClaimWatch();const p=pending;pending=null;updatePendingChip();
+  stopClaimWatch();$('hQR').hidden=true;const p=pending;pending=null;updatePendingChip();
   if(mode==='hand'&&p){
     [...$('rows').children].forEach(r=>r.classList.add('done'));
     hText('Dial sync','Sent to your phone.',p.n>1?`휴대폰에서 사진 ${p.n}장에 프레임을 고르고 저장하세요`:'휴대폰에서 프레임을 고르고 저장하세요');
