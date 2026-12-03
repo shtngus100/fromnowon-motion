@@ -64,7 +64,7 @@ body.guide #scrim{opacity:1}body.count #scrim{opacity:.45}
 body.sheet #paper{opacity:1;pointer-events:auto}
 
 /* ---------- 1366x1024 화면 판 ---------- */
-#ui{position:fixed;left:50%;top:50%;width:1366px;height:1024px;transform:translate(-50%,-50%) scale(var(--s));transform-origin:50% 50%;pointer-events:none}
+#ui{position:fixed;left:50%;top:var(--uicy,50%);width:1366px;height:1024px;transform:translate(-50%,-50%) scale(var(--s));transform-origin:50% 50%;pointer-events:none}
 #ui .hit{pointer-events:auto}
 
 /* 상단 바: 피그마 TopBar(45,41) */
@@ -299,7 +299,7 @@ nav.site a{pointer-events:auto;color:rgba(255,255,255,.55);text-decoration:none;
 nav.site a:hover,nav.site a[aria-current=page]{color:#fff}
 @media (min-width:744px){nav.site .in{padding:20px 40px;font-size:16px}}
 @media (min-width:1024px){nav.site .in{padding:20px 140px}}
-body.has-nav #ui{top:calc(50% + var(--navh,0px)/2)}
+
 /* ── 세로 화면(폰): 600 × var(--uh) 무대. 왼쪽 여백(--px)은 내비 글자 시작과 같은 선 ── */
 body.portrait #ui{width:600px;height:var(--uh)}
 body.portrait #jelly{width:calc(817px*var(--s)*.55);height:calc(631px*var(--s)*.55)}
@@ -541,17 +541,22 @@ let W=0,H=0,DPR=1,S=1;
 let UH=0,PX=0;
 function resize(){
   DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;
+  // 12/03: 실제로 보이는 높이(사파리 막대·홈 표시줄·상태바 영역 제외)에 무대를 맞춤. 아이패드에서 아래가 잘리던 문제
+  const vv=window.visualViewport,VH=Math.min(H,Math.round(vv?vv.height:H)),SA=safeInsets(),availH=Math.max(200,VH-SA.t-SA.b);
   field.width=Math.round(W*DPR);field.height=Math.round(H*DPR);fx.setTransform(DPR,0,0,DPR,0,0);
   const NAVH=document.body.classList.contains('has-nav')?(W>=744?64:52):0;document.documentElement.style.setProperty('--navh',NAVH+'px');
   // 폰처럼 세로 화면: 600 폭 세로 무대(폭에 맞춤, 높이는 화면만큼)로 바꿔서 위에서 아래로 배치
   const PORT=H>W*1.05;document.body.classList.toggle('portrait',PORT);
-  if(PORT){S=Math.min(W/600,(H-NAVH)/880);UH=(H-NAVH)/S;const pad=W>=1024?140:W>=744?40:20;PX=Math.max(16,(pad-(W-600*S)/2)/S);document.documentElement.style.setProperty('--dz',((300-PX)/334).toFixed(4));
+  if(PORT){S=Math.min(W/600,(availH-NAVH)/880);UH=(availH-NAVH)/S;const pad=W>=1024?140:W>=744?40:20;PX=Math.max(16,(pad-(W-600*S)/2)/S);document.documentElement.style.setProperty('--dz',((300-PX)/334).toFixed(4));
     document.documentElement.style.setProperty('--uh',UH+'px');document.documentElement.style.setProperty('--px',PX+'px')}
-  else S=Math.min(W/1366,(H-NAVH)/1024);
+  else S=Math.min(W/1366,(availH-NAVH)/1024);
+  document.documentElement.style.setProperty('--uicy',(SA.t+NAVH+(availH-NAVH)/2)+'px');
   document.documentElement.style.setProperty('--s',S);try{if(HW.ready)hwLayout(true)}catch(e){}
   if(GLFX)CamFX.resize(W,H,+(QS.get('dpr')||DPR));if(FIG3D)Fig3D.resize(276,510,Math.min(DPR*S,figQ));if(PMV)PoseMedia.resize(276,516,Math.min(2,DPR*S));
 }
-addEventListener('resize',resize);resize();
+function safeInsets(){let d=document.getElementById('saProbe');if(!d){d=document.createElement('div');d.id='saProbe';d.style.cssText='position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)';document.body.appendChild(d)}
+  const cs=getComputedStyle(d);return{t:parseFloat(cs.paddingTop)||0,b:parseFloat(cs.paddingBottom)||0}}
+addEventListener('resize',resize);if(window.visualViewport)visualViewport.addEventListener('resize',resize);resize();
 
 /* ---------- 워드마크와 시계 ---------- */
 $('wm').innerHTML=FNOFrames.wordmarkSVG('#ffffff').replace(/^<svg[^>]*>|<\/svg>$/g,'');
