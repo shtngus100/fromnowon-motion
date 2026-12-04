@@ -1441,7 +1441,7 @@ function apiBackend(){const j=async(u,o)=>{const r=await fetch(u,o);if(!r.ok)thr
 let backend=demoBackend();
 const modeTag=$('modeTag');
 if(ST==='web'){backend=localBackend();
-  const nv=document.createElement('nav');nv.className='site';nv.innerHTML='<div class="in"><a href="https://fromnowon.vercel.app">home</a><a href="https://fromnowon-uxax.vercel.app">uxax</a><a href="https://fromnowon.vercel.app/app/">app</a><a href="/" aria-current="page">motion</a></div>';document.body.appendChild(nv);document.body.classList.add('has-nav');resize();
+  const nv=document.createElement('nav');nv.className='site';nv.innerHTML='<div class="in"><a href="https://fromnowon.vercel.app">home</a><a href="https://fromnowon-uxax.vercel.app">uxax</a><a href="https://fromnowon.vercel.app/exhibition/">exhibition</a><a href="https://fromnowon.vercel.app/app/">app</a><a href="/" aria-current="page">motion</a></div>';document.body.appendChild(nv);document.body.classList.add('has-nav');resize();
   modeTag.textContent='WEB · 고르면 바로 꾸미기'}
 if(ST!=='web'&&!FIREBASE_CONFIG&&location.protocol.startsWith('http'))fetch('/api/status?id=probe').then(r=>{if(r.ok){backend=apiBackend();modeTag.textContent=''}else setModeTag('DEMO · 저장소 연결 전')}).catch(()=>{setModeTag('DEMO · 저장소 연결 전')});
 if(FIREBASE_CONFIG){firebaseBackend(FIREBASE_CONFIG).then(b=>{backend=b;modeTag.textContent=''}).catch(e=>{console.warn(e);modeTag.textContent='SERVER · 연결 실패, DEMO'})}
