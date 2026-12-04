@@ -650,9 +650,9 @@ async function loadML(){
     const HAND='https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
     // 여러 사람: 사람은 MAXP명까지(기본 4, ?people=로 바꿈), 손은 네 개까지
     const make=async d=>{
-      pose=await PoseLandmarker.createFromOptions(fs,mkOpt(POSE,d,{numPoses:MAXP,minPoseDetectionConfidence:.55,minPosePresenceConfidence:.55,minTrackingConfidence:.55}));
+      pose=await PoseLandmarker.createFromOptions(fs,mkOpt(POSE,d,{numPoses:MAXP,minPoseDetectionConfidence:.45,minPosePresenceConfidence:.45,minTrackingConfidence:.45}));
       seg=await ImageSegmenter.createFromOptions(fs,mkOpt(SEG,d,{outputConfidenceMasks:true,outputCategoryMask:false}));
-      hands=await HandLandmarker.createFromOptions(fs,mkOpt(HAND,d,{numHands:Math.min(4,MAXP*2),minHandDetectionConfidence:.4,minHandPresenceConfidence:.4,minTrackingConfidence:.4}));
+      hands=await HandLandmarker.createFromOptions(fs,mkOpt(HAND,d,{numHands:Math.min(4,MAXP*2),minHandDetectionConfidence:.3,minHandPresenceConfidence:.35,minTrackingConfidence:.35}));
     };
     try{await make('GPU');mlStatus='GPU'}catch(e){await make('CPU');mlStatus='CPU'}
   }catch(e){console.warn(e);mlStatus='OFFLINE'}
@@ -670,6 +670,30 @@ const SEGC=mk(2,2),segx=SEGC.getContext('2d');
 function segSrc(){const vw=cam.videoWidth||1280,vh=cam.videoHeight||720,w=512,h=Math.round(512*vh/vw);
   if(SEGC.width!==w||SEGC.height!==h){SEGC.width=w;SEGC.height=h}segx.drawImage(cam,0,0,w,h);return SEGC}
 let mlFlip=0;
+/* 손 인식 확대: 전시장처럼 사람이 멀리 서면 손이 화면에서 작아 손 모델(192px로 줄여 봄)이 놓침.
+   자세로 잡은 상체(어깨·팔꿈치·손목·코) 둘레만 잘라 크게 넣고, 나온 좌표를 원래 화면 좌표로 되돌림.
+   손을 0.6초 넘게 못 잡으면 다섯 번에 한 번은 전체 화면으로 찾음 */
+const HCROP=mk(2,2),hcx=HCROP.getContext('2d');let hBox=null,hRun=0,hLastSeen=-9;
+function handSrc(t){
+  const vw=cam.videoWidth||1280,vh=cam.videoHeight||720;hRun++;
+  let x0=1,y0=1,x1=0,y1=0,n=0;
+  for(const P of PEOPLE){const r=P.raw;if(!r)continue;const m=Math.max(.06,P.sw*1.3);
+    for(const i of[0,11,12,13,14,15,16,17,18,19,20]){const l=r[i];if(!l||(l.visibility??1)<.15)continue;
+      x0=Math.min(x0,l.x-m);x1=Math.max(x1,l.x+m);y0=Math.min(y0,l.y-m*1.2);y1=Math.max(y1,l.y+m);n++}}
+  const full=!n||(t-hLastSeen>.6&&hRun%5===0);
+  if(full){hBox=null;return{src:cam,b:null}}
+  x0=Math.max(0,x0);y0=Math.max(0,y0);x1=Math.min(1,x1);y1=Math.min(1,y1);
+  if(hBox){const k=.45;x0=hBox[0]+(x0-hBox[0])*k;y0=hBox[1]+(y0-hBox[1])*k;x1=hBox[2]+(x1-hBox[2])*k;y1=hBox[3]+(y1-hBox[3])*k}
+  hBox=[x0,y0,x1,y1];
+  const cw=(x1-x0)*vw,ch=(y1-y0)*vh;
+  if(cw*ch>vw*vh*.72||cw<40||ch<40)return{src:cam,b:null};   // 이미 화면 대부분이면 그냥 전체로
+  const sc=Math.min(1.6,960/Math.max(cw,ch)),w=Math.round(cw*sc),h=Math.round(ch*sc);
+  if(HCROP.width!==w||HCROP.height!==h){HCROP.width=w;HCROP.height=h}
+  hcx.drawImage(cam,x0*vw,y0*vh,cw,ch,0,0,w,h);return{src:HCROP,b:hBox.slice()}}
+function handDetect(ts,t){const {src,b}=handSrc(t);const r=hands.detectForVideo(src,ts);
+  if(r&&r.landmarks&&r.landmarks.length){hLastSeen=t;
+    if(b){const [x0,y0,x1,y1]=b;r.landmarks=r.landmarks.map(lm=>lm.map(l=>({x:x0+l.x*(x1-x0),y:y0+l.y*(y1-y0),z:l.z})))}}
+  return r}
 const PROF=QS.has('prof')?{seg:0,pose:0,hand:0,fx:0,fig:0,n:0,nf:0,ng:0}:null;
 function blendMask(arr,w,h){if(!mask||mask.length!==arr.length){mask=new Float32Array(arr);mw=w;mh=h;return}for(let i=0;i<arr.length;i++)mask[i]=mask[i]*.4+arr[i]*.6;mw=w;mh=h}
 function videoMap(){const vw=cam.videoWidth||1280,vh=cam.videoHeight||720,k=Math.max(W/vw,H/vh);return{vw,vh,k,ox:(W-vw*k)/2,oy:(H-vh*k)/2}}
@@ -731,7 +755,7 @@ function ownerOf(h){let best=null,bd=1e9;const w=h.pts[0];
     if(d<bd){bd=d;best=P}}
   return bd<3?best:null}
 // 든 브이: 여러 명 중 누구든 손목이 자기 가슴 위쪽 높이 또는 그보다 위
-function raisedV(){for(const h of HL){if(h.score<.45||!vOf(h))continue;const P=ownerOf(h);
+function raisedV(){for(const h of HL){if(h.score<.35||!vOf(h))continue;const P=ownerOf(h);
     if(!P){if(h.pts[0].y<H*.8)return h;continue}const m=pm(P.L);if(h.pts[0].y<m.sy+m.sw*.9)return h}return null}
 // 브이가 한두 장면 끊겨도 0.25초는 이어진 걸로 봄(손가락 인식이 장면마다 번갈아 돌아서 깜빡이는 것 보정)
 let vSeen=null,vSeenT=-1;
@@ -982,7 +1006,7 @@ function loop(now){
       if(PROF){const q=performance.now();PROF.seg+=q-q0;q0=q}
       if(!pick||mlFlip===0){try{updatePose(pose.detectForVideo(cam,ts),ts/1000)}catch(e){updatePose(null,ts/1000)}}
       if(PROF){const q=performance.now();PROF.pose+=q-q0;q0=q}
-      if(wantH){if(mlFlip===1){try{updateHands(hands.detectForVideo(cam,ts),ts/1000)}catch(e){HL=[]}}}else HL=[];
+      if(wantH){if(mlFlip===1){try{updateHands(handDetect(ts,ts/1000),ts/1000)}catch(e){HL=[]}}}else HL=[];
       if(PROF){const q=performance.now();PROF.hand+=q-q0;PROF.n++}
     }
     // 사람 들어옴과 나감
@@ -1025,7 +1049,7 @@ function loop(now){
       $('dLabel').textContent=poseOK?(curPose.id==='rock'?'Keep rocking':'Hold still'):'Tracking';$('dPill').textContent=poseOK?(curPose.id==='rock'?`${Math.min(3,Math.floor(sw))} of 3`:'1 second'):(nP>1?`${nP} people`:'Live');
       if(holdP>=1)toStep2(now);
     }else if(step===2){
-      vNow=window.__fakeV?{fake:1}:steadyV(ONEHAND()?HL.find(h=>h.score>=.45&&vOf(h))||null:raisedV(),performance.now()/1000);vT=vNow?vT+dt:Math.max(0,vT-dt*2);ring(vT>0?vT/.35:null);
+      vNow=window.__fakeV?{fake:1}:steadyV(ONEHAND()?HL.find(h=>h.score>=.35&&vOf(h))||null:raisedV(),performance.now()/1000);vT=vNow?vT+dt:Math.max(0,vT-dt*2);ring(vT>0?vT/.35:null);
       if(vT>=.35){vT=0;ring(null);requestShoot()}
       if(now-stepT>25000){step=1;setSteps();dialSet({orb:true,label:'Tracking',pill:'Live',icon:'live'})}
     }
@@ -1052,7 +1076,7 @@ async function startCam(){
   const src=QS.get('camsrc');
   if(src){cam.src=src;cam.loop=true;cam.muted=true;try{await cam.play();stream={fake:true};$('tapcam').hidden=true;if(!pose)loadML();return true}catch(e){console.warn(e);return false}}
   const want=(QS.get('cam')||'').toLowerCase();
-  const open=id=>navigator.mediaDevices.getUserMedia({video:id?{deviceId:{exact:id},width:{ideal:1920},height:{ideal:1440}}:{facingMode:'user',width:{ideal:1920},height:{ideal:1440}},audio:false});
+  const open=id=>navigator.mediaDevices.getUserMedia({video:id?{deviceId:{exact:id},width:{ideal:1920},height:{ideal:1440}}:{facingMode:'user',width:{ideal:1920},height:{ideal:1440},frameRate:{ideal:30}},audio:false});
   if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){camFail({name:'NoMedia'});return false}
   try{try{stream=await open(null)}catch(e0){if(e0&&/NotAllowed|Security/.test(e0.name))throw e0;stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false})}
     // 맥에서 시험할 때: 아이폰 연속성 카메라가 기본으로 잡히면 화면이 안 나올 수 있어 내장 카메라(FaceTime 등)를 먼저 씀. ?cam=이름 일부로 직접 고름
@@ -1205,7 +1229,7 @@ function gReset(el){if(G.st!=='idle'&&el&&!deciding){el.classList.remove('drag')
 function palmOf(h){const p=h.pts;let x=0,y=0;for(const i of[0,5,9,13,17]){x+=p[i].x;y+=p[i].y}return{x:x/5,y:y/5}}
 // 따라갈 수 있는 손 목록: 손가락 점 손과 몸 자세 손목(손가락 점으로 이미 잡힌 손은 빼고)
 function handCands(){const C=[];
-  for(const h of HL){if(h.score<.45)continue;const p=h.pts,len=Math.hypot(p[0].x-p[9].x,p[0].y-p[9].y);if(len<12)continue;
+  for(const h of HL){if(h.score<.35)continue;const p=h.pts,len=Math.hypot(p[0].x-p[9].x,p[0].y-p[9].y);if(len<12)continue;
     const c=palmOf(h),P=ownerOf(h);C.push({x:c.x,y:c.y,src:'hand',len,m:P&&P.L?pm(P.L):null})}
   for(const P of PEOPLE){if(!P.L||presenceOf(P.raw)<1)continue;const m=pm(P.L);
     for(const wi of[15,16]){const w=P.L[wi],e=P.L[wi-2];if(w.v<.5)continue;const ex=e.v>.4?.4:0,x=w.x+(w.x-e.x)*ex,y=w.y+(w.y-e.y)*ex;
