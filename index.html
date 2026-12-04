@@ -294,7 +294,7 @@ body.sheet .mode{color:rgba(75,64,59,.35)}
 /* 내비: 홈(fromnowon.vercel.app) 내비와 같은 규칙(Inter Regular 13/16, 좌우 20/40/140, 1440 폭 가운데). 모션 탭만 투명 배경 + 흰 글씨 */
 @font-face{font-family:"Inter";src:url(/booth-assets/fonts/inter/inter-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
 nav.site{position:fixed;top:0;left:0;right:0;z-index:20;background:transparent;pointer-events:none}
-nav.site .in{max-width:1440px;margin:0 auto;display:flex;gap:24px;padding:16px 20px;font:400 13px/1.5 "Inter",-apple-system,sans-serif}
+nav.site .in{box-sizing:border-box;max-width:1440px;margin:0 auto;display:flex;gap:24px;padding:16px 20px;font:400 13px/1.5 "Inter",-apple-system,sans-serif}
 nav.site a{pointer-events:auto;color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s}
 nav.site a:hover,nav.site a[aria-current=page]{color:#fff}
 @media (min-width:744px){nav.site .in{padding:20px 40px;font-size:16px}}
