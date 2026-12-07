@@ -700,7 +700,7 @@ function videoMap(){const vw=cam.videoWidth||1280,vh=cam.videoHeight||720,k=Math
 function toScreen(l){const {vw,vh,k,ox,oy}=videoMap();return{x:W-(ox+l.x*vw*k),y:oy+l.y*vh*k}}
 /* 여러 사람과 여러 손 추적: 장면마다 가까운 자리끼리 짝지어 같은 번호와 같은 떨림 거르개를 이어 씀.
    PEOPLE: 화면 앞 사람들({id,raw,L,sw,...}), HL: 이번에 잡힌 손들({id,score,pts}). raw와 L은 대표 한 사람(가장 가깝고 가운데) */
-let PEOPLE=[],HT=[],pidN=0,hidN=0,primId=0;
+let PEOPLE=[],TRACKS=[],HT=[],pidN=0,hidN=0,primId=0;   // TRACKS: 잡힌 사람 전부, PEOPLE: 동작을 인식할 사람(가장 가까운 한 명)
 function matchUp(tracks,dets,dist,maxd){
   const pairs=[];tracks.forEach((a,i)=>dets.forEach((b,j)=>{const d=dist(a,b);if(d<maxd(a,b))pairs.push([d,i,j])}));
   pairs.sort((a,b)=>a[0]-b[0]);const ti=new Map(),uj=new Set();
@@ -712,11 +712,14 @@ function setPerson(p,d,t){p.raw=d.lm;p.cx=d.cx;p.cy=d.cy;p.sw=d.sw;p.seen=t;
 function updatePose(r,t){
   const dets=(r&&r.landmarks?r.landmarks:[]).map(lm=>{const a=lm[11],b=lm[12],n=lm[0],ok=(a.visibility??1)>.4&&(b.visibility??1)>.4;
     return{lm,cx:ok?(a.x+b.x)/2:n.x,cy:ok?(a.y+b.y)/2:n.y,sw:Math.max(.03,Math.hypot(a.x-b.x,a.y-b.y))}});
-  const {ti,uj}=matchUp(PEOPLE,dets,(p,d)=>Math.hypot(p.cx-d.cx,p.cy-d.cy),(p,d)=>Math.max(.12,Math.max(p.sw,d.sw)*1.1));
-  ti.forEach((j,i)=>setPerson(PEOPLE[i],dets[j],t));
-  dets.forEach((d,j)=>{if(!uj.has(j)){const p={id:++pidN,f:newPF(),glow:0,ok:false,rk:{init:false,dir:0,ext:0,swings:0,last:0}};setPerson(p,d,t);PEOPLE.push(p)}});
-  PEOPLE=PEOPLE.filter(p=>t-p.seen<.35);   // 잠깐 놓친 사람은 0.35초 동안 그대로 둠(깜빡임 방지)
-  let best=null,sc=-1e9;for(const p of PEOPLE){const s=p.sw-Math.abs(p.cx-.5)*.3+(p.id===primId?.03:0);if(s>sc){sc=s;best=p}}
+  const {ti,uj}=matchUp(TRACKS,dets,(p,d)=>Math.hypot(p.cx-d.cx,p.cy-d.cy),(p,d)=>Math.max(.12,Math.max(p.sw,d.sw)*1.1));
+  ti.forEach((j,i)=>setPerson(TRACKS[i],dets[j],t));
+  dets.forEach((d,j)=>{if(!uj.has(j)){const p={id:++pidN,f:newPF(),glow:0,ok:false,rk:{init:false,dir:0,ext:0,swings:0,last:0}};setPerson(p,d,t);TRACKS.push(p)}});
+  TRACKS=TRACKS.filter(p=>t-p.seen<.35);   // 잠깐 놓친 사람은 0.35초 동안 그대로 둠(깜빡임 방지)
+  // 동작 인식은 가장 가까운 한 명만: 어깨 폭이 가장 넓은 사람. 지금 사람보다 15% 넘게 가까워야 바뀜(깜빡임 방지)
+  let best=null;for(const p of TRACKS)if(!best||p.sw>best.sw)best=p;
+  const cur=TRACKS.find(p=>p.id===primId);if(cur&&best&&best!==cur&&best.sw<cur.sw*1.15)best=cur;
+  PEOPLE=best?[best]:[];
   primId=best?best.id:0;raw=best?best.raw:null;L=best?best.L:null;
 }
 function setHand(h,d,t){h.seen=t;h.score=d.score;h.nx=d.x;h.ny=d.y;h.pts=d.lm.map((l,i)=>{const q=toScreen(l);return{x:h.f[i][0].f(q.x,t),y:h.f[i][1].f(q.y,t)}})}
@@ -727,6 +730,7 @@ function updateHands(r,t){
   dets.forEach((d,j)=>{if(!uj.has(j)){const h={id:++hidN,f:newHF()};setHand(h,d,t);HT.push(h)}});
   HT=HT.filter(h=>t-h.seen<.4);   // 놓친 손도 0.4초 동안 거르개를 남겨 다시 잡히면 이어 씀
   HL=HT.filter(h=>h.seen===t).map(h=>({id:h.id,score:h.score,pts:h.pts}));
+  if(PEOPLE.length&&TRACKS.length>1)HL=HL.filter(h=>ownerAll(h)===PEOPLE[0]);   // 다른 사람 손은 무시
 }
 
 /* ---------- 자세 판정 ---------- */
@@ -754,6 +758,12 @@ function ownerOf(h){let best=null,bd=1e9;const w=h.pts[0];
     if(d>1.3)d=1.3+Math.abs(m.mx-w.x)/m.sw;
     if(d<bd){bd=d;best=P}}
   return bd<3?best:null}
+// 손 주인을 잡힌 사람 전부 중에서 찾음(가장 가까운 사람 손만 남기려고)
+function ownerAll(h){let best=null,bd=1e9;const w=h.pts[0];
+  for(const P of TRACKS){if(!P.L)continue;const m=pm(P.L);
+    let d=Math.min(...[15,16].map(i=>P.L[i].v>.3?Math.hypot(P.L[i].x-w.x,P.L[i].y-w.y):1e9))/m.sw;
+    if(d>1.3)d=1.3+Math.abs(m.mx-w.x)/m.sw;if(d<bd){bd=d;best=P}}
+  return best}
 // 든 브이: 여러 명 중 누구든 손목이 자기 가슴 위쪽 높이 또는 그보다 위
 function raisedV(){for(const h of HL){if(h.score<.35||!vOf(h))continue;const P=ownerOf(h);
     if(!P){if(h.pts[0].y<H*.8)return h;continue}const m=pm(P.L);if(h.pts[0].y<m.sy+m.sw*.9)return h}return null}
