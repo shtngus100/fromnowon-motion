@@ -207,7 +207,20 @@ body.sheet .view .card.c2{animation-delay:.08s}
 
 /* 한 장 고르기 */
 .pick .card.gest{left:36px;top:482px;width:637px;height:488px;padding:26px}
-#pickKo{white-space:pre-line}   /* 긴 문구는 쉼표 뒤에서 두 줄로(오른쪽 사진 묶음과 닿지 않게) */
+#pickKo{white-space:pre-line}
+.swipehint{position:absolute;top:560px;width:78px;height:236px;border-radius:39px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  background:rgba(255,255,255,.62);box-shadow:inset 0 0 0 .8px rgba(255,255,255,.9),0 8px 24px rgba(64,46,31,.08);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  color:var(--ink);transition:transform .35s var(--ease),background .3s,color .3s}
+.swipehint.l{left:692px}.swipehint.r{left:1284px;color:#fff;background:rgba(255,140,77,.88);box-shadow:0 8px 24px rgba(232,116,58,.25)}
+.swipehint svg{width:30px;height:30px}.swipehint .ar{font:500 26px/1 var(--f-en)}
+.swipehint b{font:600 17px/1 var(--f-en);letter-spacing:-.01em}.swipehint small{font:500 14px/1 var(--f-ko);opacity:.75}
+body:has(#gest.l) .swipehint.l{transform:scale(1.1);background:#fff}
+body:has(#gest.r) .swipehint.r{transform:scale(1.1);background:#FF8C4D}
+body.portrait .swipehint{top:calc(368px + (var(--uh) - 800px)/2 - 100px);width:68px;height:200px;border-radius:34px}
+body.portrait .swipehint b{font-size:15px}
+body.portrait .swipehint.l{left:max(6px,calc(300px - (var(--uh) - 800px)*.4 - 78px))}
+body.portrait .swipehint.r{left:min(526px,calc(300px + (var(--uh) - 800px)*.4 + 34px))}
+   /* 긴 문구는 쉼표 뒤에서 두 줄로(오른쪽 사진 묶음과 닿지 않게) */
 .track{position:relative;margin:86px 0 0;height:64px;border-radius:32px;background:var(--paper)}
 .track .mid{position:absolute;left:50%;top:14px;bottom:14px;width:2px;background:rgba(75,64,59,.12);transform:translateX(-50%)}
 .track b{position:absolute;top:8px;left:50%;width:48px;height:48px;margin-left:-24px;border-radius:50%;background:#fff;box-shadow:0 6px 16px rgba(64,46,31,.12);transition:background .2s}
@@ -431,7 +444,7 @@ body.palmfig .pvee{display:flex}body.palmfig .pvee .pv{display:none}body.palmfig
       <div class="label" id="pickCount">Pick one · 1 of 3</div>
       <h2 class="title" id="pickTitle">Choose your favorite.</h2>
       <p class="kolead" id="pickKo">손을 가운데에 두었다가 넘겨요
-오른쪽은 저장, 왼쪽은 삭제</p>
+왼쪽은 삭제, 오른쪽은 저장</p>
     </div>
     <div class="card gest hit" id="gest">
       <div class="clabel"><span class="badge"><svg width="19" height="19" viewBox="0 0 19 19" fill="none"><path d="M6.5 9.5V4.6a1.3 1.3 0 0 1 2.6 0v4.2M9.1 8.6V3.4a1.3 1.3 0 0 1 2.6 0v5.4M11.7 8.8V4.7a1.3 1.3 0 0 1 2.6 0v6.2c0 3-2.1 5.3-5 5.3-2 0-3.2-.9-4.2-2.5L3.4 10.6a1.2 1.2 0 0 1 2-1.3l1.1 1.4" stroke="#4B403B" stroke-width="1.06" stroke-linecap="round"/></svg></span>Hand gesture</div>
@@ -439,16 +452,19 @@ body.palmfig .pvee{display:flex}body.palmfig .pvee .pv{display:none}body.palmfig
       <canvas class="mirror" id="gMirror" width="352" height="264" aria-hidden="true"></canvas>
       <div class="ctitle" id="gTitle2">Swipe to choose</div>
       <div class="dots" id="dots"><i></i><i></i><i></i></div>
-      <div class="track"><span class="lt">← Skip</span><i class="mid"></i><b id="handDot"></b><span class="rt">Keep →</span></div>
+      <div class="track"><span class="lt">← Delete</span><i class="mid"></i><b id="handDot"></b><span class="rt">Save →</span></div>
       <div class="gstate" id="gState">손 인식 준비 중</div>
       <div class="pbtns">
-        <button class="btn" id="btnDrop" type="button">Skip</button>
-        <button class="btn dark" id="btnKeep" type="button">Keep this</button>
+        <button class="btn" id="btnDrop" type="button">Delete</button>
+        <button class="btn dark" id="btnKeep" type="button">Save this</button>
         <button class="btn orange" id="btnDone" type="button" hidden>Done · <b id="doneN">1</b></button>
         <button class="link" id="retake" type="button">셋 다 다시 찍기</button>
       </div>
     </div>
     <div class="stack hit" id="stack"></div>
+    <!-- 사진 양옆 안내: 왼쪽으로 넘기면 삭제, 오른쪽으로 넘기면 저장 -->
+    <div class="swipehint l" aria-hidden="true"><span class="ar">←</span><svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M9 7V4.8h6V7M6.5 7l.9 12.2h9.2L17.5 7M10 10.5v5.5M14 10.5v5.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Delete</b><small>삭제</small></div>
+    <div class="swipehint r" aria-hidden="true"><span class="ar">→</span><svg viewBox="0 0 24 24" fill="none"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Save</b><small>저장</small></div>
   </section>
 
   <!-- 다이얼로 전달 -->
@@ -1185,7 +1201,7 @@ function openPick(){if(ONEHAND())pickMulti=false;
   dialSet({orb:true,label:'3 shots',pill:'Pick one',icon:'photos'});
   const st=$('stack');st.innerHTML='';
   shots.forEach((u,i)=>{const d=document.createElement('div');d.className='pcard';d.dataset.i=i;
-    d.innerHTML=`<img src="${u}" alt="${i+1}번째 사진"><span class="no">${i+1} / 3</span><span class="lab keep">Keep</span><span class="lab drop">Skip</span>`;
+    d.innerHTML=`<img src="${u}" alt="${i+1}번째 사진"><span class="no">${i+1} / 3</span><span class="lab keep">Save</span><span class="lab drop">Delete</span>`;
     st.appendChild(d);bindDrag(d)});
   pickTexts();layoutStack();
 }
@@ -1201,8 +1217,8 @@ function layoutStack(){
 function pickTexts(){
   $('pickMode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.m==='multi')===pickMulti));
   $('pickTitle').textContent=pickMulti?'Choose your favorites.':'Choose your favorite.';
-  $('pickKo').textContent='손을 가운데에 두었다가 넘겨요\n오른쪽은 저장, 왼쪽은 삭제';
-  $('btnKeep').textContent=pickMulti?'Keep':'Keep this';
+  $('pickKo').textContent='손을 가운데에 두었다가 넘겨요\n왼쪽은 삭제, 오른쪽은 저장';
+  $('btnKeep').textContent=pickMulti?'Save':'Save this';
   $('btnDone').hidden=!(pickMulti&&kept.length>0);$('doneN').textContent=kept.length;
   if(mode==='pick')$('dPill').textContent=pickMulti?(kept.length?`${kept.length} kept`:'Pick several'):'Pick one';
 }
